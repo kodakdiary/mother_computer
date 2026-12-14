@@ -1,0 +1,19 @@
+# 許可リスト（参加者に配るフォルダの漏れの検査 check.sh の誤検知を1つずつ許す）
+# 形: パス<TAB>許す文字列<TAB>理由。パスは1ファイルずつ書く（* や ? の glob は check.sh が止める＝許可を広げない）。
+# 許す文字列を行から除いても語が残れば NG のまま
+# --- サイトの中の「運営」（宿泊事業者・サイトの運営者の意味。大会の運営ではない） ---
+app/api/migrations/004_operators.sql	運営会社	宿泊事業者（掲載ホテルの運営会社）の表の説明
+app/api/src/seed.ts	運営会社	宿泊事業者（運営会社）の見本データの説明
+app/web/src/main.tsx	運営会社	画面の足元のリンク「運営会社」（サイトの会社概要）
+app/web/src/pages/Help.tsx	運営会社	会社概要のページ「運営会社」
+app/web/src/admin/Login.tsx	運営にお問い合わせください	画面の文言（サイトの管理者への案内）。コメントではないので変えない（要判断の一覧に載せた）
+app/web/src/admin/cognito.ts	運営に連絡してください	画面に出るエラーの文言（サイトの管理者への案内）。コメントではないので変えない（要判断の一覧に載せた）
+app/web/src/pages/Help.tsx	本サイトの運営を妨げる行為	利用規約の文言（サイトの運営）
+app/web/src/pages/Help.tsx	の運営（宿泊施設の運営は行っていません）	会社概要の文言（サイトの運営）
+# --- コメントではない文字列（動作に関わるので変えない。要判断の一覧に載せた） ---
+app/api/test/auth.test.ts	こちらの障害は記録し	テスト名の文字列。「こちら側の不具合」の意味で、課題の手がかりではない
+# --- 架空の値（テスト・手元専用。秘密ではない） ---
+app/api/test/config.test.ts	DB_PASSWORD: 'p@ss:w/rd#?%'	設定の読み込みのテスト用の架空のパスワード（特殊文字の扱いを確かめる）
+.github/workflows/test.yml	POSTGRES_PASSWORD: ci-only-not-a-secret	Actions の使い捨ての DB 用の架空の値
+.github/workflows/test.yml	LOCAL_DB_PASSWORD: ci-only-not-a-secret	Actions の使い捨ての DB 用の架空の値
+app/.env.example	LOCAL_DB_PASSWORD=change-me-local-only	手元専用の見本の値（.env にコピーして変える）

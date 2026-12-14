@@ -1,0 +1,44 @@
+name: terraform-apply
+
+# AWS に反映する。人が Actions 画面から手動で実行したときだけ動く（自動では動かない）。
+on:
+  workflow_dispatch:
+    inputs:
+      stack:
+        description: "反映するスタック"
+        type: choice
+        # infra/master・infra/teams/* は IP・イメージのタグを渡す必要があり、空のまま反映するとアプリが0台・入口が閉じる。
+        # 変数の渡し方を決めるまでは手元から（docs/master-runbook.md）
+        options: [infra/shared]
+      confirm:
+        description: '確認のため "apply" と入力'
+        type: string
+        required: true
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  apply:
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'apply'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: tf-${{ inputs.stack }}
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: ${{ inputs.stack }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        with:
+          role-to-assume: ${{ vars.TF_APPLY_ROLE_ARN }}
+          aws-region: ap-northeast-1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+      - run: terraform init -input=false
+      - run: terraform plan -input=false -no-color -lock-timeout=120s -out=tfplan
+      - run: terraform apply -input=false -no-color -lock-timeout=120s tfplan

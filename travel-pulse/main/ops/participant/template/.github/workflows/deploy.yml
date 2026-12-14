@@ -1,0 +1,368 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+    permissions:
+      contents: read
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      deploy_environment: ${{ steps.config.outputs.deploy_environment }}
+      artifact_attempt: ${{ steps.config.outputs.artifact_attempt }}
+    steps:
+      - name: デプロイ環境名を確認
+        id: config
+        env:
+          DEPLOY_ENVIRONMENT: ${{ vars.TP_DEPLOY_ENVIRONMENT }}
+        shell: bash
+        run: |
+          [[ "$DEPLOY_ENVIRONMENT" =~ ^team[1-6]-deploy$ ]] || {
+            echo "::error::リポジトリ変数 TP_DEPLOY_ENVIRONMENT に team 番号付きの環境名を設定してください"
+            exit 1
+          }
+          printf 'deploy_environment=%s\nartifact_attempt=%s\n' \
+            "$DEPLOY_ENVIRONMENT" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Docker イメージをビルド
+        shell: bash
+        run: |
+          mkdir -p images
+          for image in api web; do
+            docker buildx build --platform linux/amd64 --provenance=false --load \
+              -t "local/$image:build" "app/$image"
+            docker save -o "images/$image.tar" "local/$image:build"
+          done
+
+      - name: イメージを保存
+        id: upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: deploy-images-${{ github.run_id }}-${{ github.run_attempt }}
+          path: images/*.tar
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  deploy:
+    needs: [test, build]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # CI は並行できる。ECS の更新と復旧はリポジトリ内で一度に一件だけ行う。
+    concurrency:
+      group: deploy-${{ github.repository }}
+      cancel-in-progress: false
+      queue: max
+    environment: ${{ needs.build.outputs.deploy_environment }}
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    env:
+      AWS_REGION: ap-northeast-1
+      AWS_DEFAULT_REGION: ap-northeast-1
+      AWS_PAGER: ""
+      ACCOUNT: ${{ vars.TP_AWS_ACCOUNT_ID }}
+      APP: ${{ vars.TP_APP_NAME }}
+      REPO_PREFIX: ${{ vars.TP_REPO_PREFIX }}
+      ROLE: ${{ vars.TP_DEPLOY_ROLE_ARN }}
+      EXEC_ROLE: ${{ vars.TP_EXECUTION_ROLE_ARN }}
+      DEPLOY_ENVIRONMENT: ${{ needs.build.outputs.deploy_environment }}
+      BUILD_ATTEMPT: ${{ needs.build.outputs.artifact_attempt }}
+
+    steps:
+      - name: チームの設定を確認
+        shell: bash
+        env:
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+        run: |
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ && "$BUILD_ATTEMPT" =~ ^[1-9][0-9]*$ ]] || {
+            echo "::error::ビルド成果物を特定できません。全ジョブを再実行してください"
+            exit 1
+          }
+
+          for key in ACCOUNT APP REPO_PREFIX ROLE EXEC_ROLE; do
+            if [[ -z "${!key}" ]]; then
+              echo "::error::チームのデプロイ用リポジトリ変数が未設定です（$key）"
+              exit 1
+            fi
+          done
+
+          if ! [[ "$ACCOUNT" =~ ^[0-9]{12}$ \
+                && "$APP" =~ ^tp-team[1-6]$ \
+                && "$REPO_PREFIX" == "participant-${APP#tp-}" \
+                && "$DEPLOY_ENVIRONMENT" == "${APP#tp-}-deploy" \
+                && "$EXEC_ROLE" == "arn:aws:iam::$ACCOUNT:role/$REPO_PREFIX-execution" ]]; then
+            echo "::error::チームのデプロイ先と AWS ロールの設定が一致しません"
+            exit 1
+          fi
+
+          if [[ "$ROLE" != "arn:aws:iam::$ACCOUNT:role/$REPO_PREFIX-deploy" ]]; then
+            # 既に設定済みのロール名を使うチームは、同一アカウント・チームの名前に限る。
+            [[ "${APP#tp-team}" == 6 && "$ROLE" == "arn:aws:iam::$ACCOUNT:role/team0${APP#tp-team}-github-deploy" ]] || {
+              echo "::error::デプロイ用ロールの名前とチーム設定が一致しません"
+              exit 1
+            }
+          fi
+
+      - name: 今回のビルド成果物を取得
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          github-token: ${{ github.token }}
+          run-id: ${{ github.run_id }}
+          merge-multiple: true
+          path: images
+
+      - name: イメージを読み込む
+        shell: bash
+        run: |
+          for image in api web; do
+            docker load -i "images/$image.tar"
+            [[ "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "local/$image:build")" == linux/amd64 ]]
+          done
+
+      - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        with:
+          role-to-assume: ${{ env.ROLE }}
+          aws-region: ap-northeast-1
+          allowed-account-ids: ${{ env.ACCOUNT }}
+          mask-aws-account-id: true
+          role-session-name: actions-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: ECR に登録して ECS に反映
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          services=(api web worker)
+          declare -A OLD=() NEW=() COUNT=() IMAGE=()
+          attempted=()
+          run_tag=ParticipantDeployRunNumber
+          scratch=$(mktemp -d)
+          registry="$ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com"
+
+          describe_service() {
+            aws ecs describe-services --cluster "$APP" --services "$1" \
+              --query 'services[0]' --output json
+          }
+
+          wait_stable() {
+            aws ecs wait services-stable --cluster "$APP" --services "${services[@]}"
+          }
+
+          verify_services() {
+            local -n expected="$1"
+            local service state pending=0
+            for service in "${services[@]}"; do
+              state=$(describe_service "$service" | jq -er --arg arn "${expected[$service]}" \
+                --argjson count "${COUNT[$service]}" '
+                  if .status != "ACTIVE" or .taskDefinition != $arn or .desiredCount != $count
+                    or any(.deployments[]?; .taskDefinition == $arn and .rolloutState == "FAILED")
+                  then "failed"
+                  elif .runningCount == $count and .pendingCount == 0
+                    and (.deployments | length) == 1
+                    and .deployments[0].taskDefinition == $arn
+                    and .deployments[0].rolloutState == "COMPLETED"
+                  then "ready"
+                  else "pending"
+                  end
+                ') || return 1
+              case "$state" in
+                failed)
+                  echo "::error::$service のタスク定義または台数が一致しないか、ECS が反映に失敗しました"
+                  return 1 ;;
+                pending) pending=2 ;;
+              esac
+            done
+            return "$pending"
+          }
+
+          wait_for_expected_services() {
+            local attempt status
+            # AWS CLI の waiter は runningCount と deployment 数が揃った時点で終了する。
+            # rolloutState が COMPLETED になるまで最大1分間だけ待つ。
+            for ((attempt=0; attempt<=12; attempt++)); do
+              if verify_services "$1"; then
+                return 0
+              else
+                status=$?
+              fi
+              (( status == 2 )) || return "$status"
+              if (( attempt < 12 )); then
+                sleep 5
+              fi
+            done
+            echo "::error::ECS の反映状態が COMPLETED になるまでの待機時間を超えました"
+            return 1
+          }
+
+          update_service() {
+            aws ecs update-service --cluster "$APP" --service "$1" --task-definition "$2" \
+              --query 'service.serviceName' --output text
+          }
+
+          cleanup() {
+            local rc=$? service current rollback_failed=0
+            trap - EXIT
+            trap '' INT TERM
+            set +e
+            if (( rc != 0 && ${#attempted[@]} > 0 )); then
+              echo "::warning::反映に失敗しました。更新を試みたサービスを反映前の版に戻します"
+              for service in "${attempted[@]}"; do
+                current=$(describe_service "$service" | jq -er '.taskDefinition')
+                # 別の変更が加わっていた場合、その変更を上書きしない。
+                if [[ "$current" == "${OLD[$service]}" || "$current" == "${NEW[$service]}" ]]; then
+                  update_service "$service" "${OLD[$service]}" || rollback_failed=1
+                else
+                  rollback_failed=1
+                fi
+              done
+              wait_stable && wait_for_expected_services OLD || rollback_failed=1
+              if (( rollback_failed == 0 )); then
+                echo "反映前のタスク定義に戻り、3サービスが安定しました。" >> "$GITHUB_STEP_SUMMARY"
+              else
+                echo "::error::自動復旧を確認できません。反映前の ARN を参照して復旧してください"
+                echo "自動復旧を確認できません。各サービスの現行版を確認してください。" >> "$GITHUB_STEP_SUMMARY"
+              fi
+            fi
+            docker logout "$registry" >/dev/null 2>&1 || true
+            rm -rf -- "$scratch"
+            exit "$rc"
+          }
+
+          trap cleanup EXIT
+          trap 'exit 130' INT
+          trap 'exit 143' TERM
+
+          [[ "$(aws sts get-caller-identity --query Account --output text)" == "$ACCOUNT" ]]
+          printf '## ECS デプロイ\n\nコミット: %s\n\nビルド試行: %s\n\n' \
+            "$GITHUB_SHA" "$BUILD_ATTEMPT" >> "$GITHUB_STEP_SUMMARY"
+          wait_stable
+
+          latest=0
+          for service in "${services[@]}"; do
+            current=$(describe_service "$service")
+            jq -e '
+              .status == "ACTIVE" and .desiredCount > 0
+              and .deploymentController.type == "ECS"
+              and .deploymentConfiguration.deploymentCircuitBreaker.enable == true
+              and .deploymentConfiguration.deploymentCircuitBreaker.rollback == true
+            ' <<< "$current" >/dev/null
+            COUNT[$service]=$(jq -er '.desiredCount' <<< "$current")
+            OLD[$service]=$(jq -er '.taskDefinition' <<< "$current")
+            prefix="arn:aws:ecs:$AWS_REGION:$ACCOUNT:task-definition/$APP-$service:"
+            [[ "${OLD[$service]}" == "$prefix"* && "${OLD[$service]#"$prefix"}" =~ ^[0-9]+$ ]]
+            printf -- '- 反映前 %s: %s\n' "$service" "${OLD[$service]}" >> "$GITHUB_STEP_SUMMARY"
+
+            snapshot="$scratch/$service.json"
+            aws ecs describe-task-definition --task-definition "${OLD[$service]}" --include TAGS \
+              --output json > "$snapshot"
+            jq -e --arg family "$APP-$service" --arg role "arn:aws:iam::$ACCOUNT:role/$APP-ecs-task" \
+              --arg name "$service" '
+                .taskDefinition as $task
+                | $task.status == "ACTIVE" and $task.family == $family and $task.networkMode == "awsvpc"
+                and ($task.requiresCompatibilities | index("FARGATE") != null)
+                and ($task.runtimePlatform.cpuArchitecture // "X86_64") == "X86_64"
+                and ($task.runtimePlatform.operatingSystemFamily // "LINUX") == "LINUX"
+                and ($task.taskRoleArn == $role or ($name == "web" and $task.taskRoleArn == null))
+                and ([$task.containerDefinitions[] | select(.name == $name and .essential != false)] | length) == 1
+              ' "$snapshot" >/dev/null
+
+            deployed_run=$(jq -er --arg key "$run_tag" \
+              '[(.tags // [])[] | select(.key == $key) | .value][0] // "0"' "$snapshot")
+            [[ "$deployed_run" =~ ^(0|[1-9][0-9]{0,14})$ ]]
+            if (( deployed_run > latest )); then
+              latest=$deployed_run
+            fi
+          done
+          wait_for_expected_services OLD
+
+          # GitHub の待ち順はコミット順と限らない。反映済みの新しい実行を古い再実行で巻き戻さない。
+          if (( GITHUB_RUN_NUMBER < latest )); then
+            echo "新しい実行が反映済みのため、この実行のデプロイを省略しました。" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          tag="git-$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          printf '\nECR タグ: %s\n' "$tag" >> "$GITHUB_STEP_SUMMARY"
+          aws ecr get-login-password | docker login --username AWS --password-stdin "$registry"
+          for image in api web; do
+            repo="$REPO_PREFIX/$image"
+            docker tag "local/$image:build" "$registry/$repo:$tag"
+            docker push "$registry/$repo:$tag"
+            digest=$(aws ecr describe-images --repository-name "$repo" --image-ids "imageTag=$tag" \
+              --query 'imageDetails[0].imageDigest' --output text)
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+            IMAGE[$image]="$registry/$repo@$digest"
+            printf -- '- %s: %s\n' "$image" "${IMAGE[$image]}" >> "$GITHUB_STEP_SUMMARY"
+          done
+          IMAGE[worker]="${IMAGE[api]}"
+
+          for service in "${services[@]}"; do
+            jq -e --arg name "$service" --arg image "${IMAGE[$service]}" --arg execution "$EXEC_ROLE" \
+              --arg key "$run_tag" --arg number "$GITHUB_RUN_NUMBER" '
+                ([(.tags // [])[] | select(.key != $key and (.key | ascii_downcase | startswith("aws:") | not))]
+                  + [{key: $key, value: $number}]) as $tags
+                | .taskDefinition
+                | .containerDefinitions |= map(if .name == $name then .image = $image else . end)
+                | .executionRoleArn = $execution
+                | .tags = $tags
+                | del(.taskDefinitionArn, .revision, .status, .requiresAttributes, .compatibilities,
+                      .registeredAt, .registeredBy, .deregisteredAt)
+              ' "$scratch/$service.json" > "$scratch/register-$service.json"
+
+            NEW[$service]=$(aws ecs register-task-definition \
+              --cli-input-json "file://$scratch/register-$service.json" \
+              --query 'taskDefinition.taskDefinitionArn' --output text)
+            prefix="arn:aws:ecs:$AWS_REGION:$ACCOUNT:task-definition/$APP-$service:"
+            [[ "${NEW[$service]}" == "$prefix"* && "${NEW[$service]#"$prefix"}" =~ ^[0-9]+$ ]]
+            printf -- '- 反映先 %s: %s\n' "$service" "${NEW[$service]}" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+          # 登録がすべて成功し、待機中に既存サービスが変わっていないときに切り替える。
+          verify_services OLD
+          for service in "${services[@]}"; do
+            attempted+=("$service")
+            update_service "$service" "${NEW[$service]}"
+          done
+          wait_stable
+          wait_for_expected_services NEW
+
+          for service in "${services[@]}"; do
+            running=$(aws ecs list-tasks --cluster "$APP" --service-name "$service" \
+              --desired-status RUNNING --output json)
+            jq -e --argjson count "${COUNT[$service]}" '.taskArns | length == $count' <<< "$running" >/dev/null
+            mapfile -t tasks < <(jq -r '.taskArns[]' <<< "$running")
+            for ((offset=0; offset<${#tasks[@]}; offset+=100)); do
+              batch=("${tasks[@]:offset:100}")
+              aws ecs describe-tasks --cluster "$APP" --tasks "${batch[@]}" --output json |
+                jq -e --arg arn "${NEW[$service]}" --arg name "$service" \
+                  --arg digest "${IMAGE[$service]##*@}" --argjson count "${#batch[@]}" '
+                    (.failures | length) == 0 and (.tasks | length) == $count
+                    and all(.tasks[];
+                      .lastStatus == "RUNNING" and .taskDefinitionArn == $arn and .healthStatus != "UNHEALTHY"
+                      and ([.containers[] | select(.name == $name and .lastStatus == "RUNNING"
+                            and .imageDigest == $digest)] | length) == 1)
+                  ' >/dev/null
+            done
+            printf -- '- 稼働確認 %s: %s タスク\n' "$service" "${COUNT[$service]}" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+          echo "ECR のダイジェストと ECS の稼働タスクが一致しました。" >> "$GITHUB_STEP_SUMMARY"

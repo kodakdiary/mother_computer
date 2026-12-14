@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="第2回AIハッカソンの結果発表の運営画面です。">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="theme-color" content="#ffffff">
+  <title>運営画面 | HOTEL-PULSE GRAND FINAL</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/console.css">
+  <link rel="stylesheet" href="/presentation.css">
+  <script type="module" src="/console.mjs"></script>
+</head>
+<body>
+  <div id="console" class="shell">
+    <header class="masthead">
+      <div class="brand">
+        <span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>HOTEL-PULSE</span>
+      </div>
+      <time class="meta" datetime="2026-12-01">2026.12.01</time>
+    </header>
+
+    <main>
+      <h1 id="import-title" class="page-title" tabindex="-1">結果発表コンソール</h1>
+      <div id="demo-mode" class="demo-mode" hidden>
+        <span>DEMO / リハーサル</span>
+        <button type="button" class="text-button" data-mode="live">本番に戻る</button>
+      </div>
+
+      <div id="show-panel" class="status show-panel">
+        <p id="show-status" role="status">発表状態を確認しています。</p>
+        <div class="show-actions">
+          <a href="/" class="text-button" id="open-show" hidden>発表画面を開く</a>
+          <button type="button" class="text-button" id="check-show" hidden>発表状態を確認</button>
+          <button type="button" class="text-button" id="reset-show" hidden>発表をリセット</button>
+        </div>
+      </div>
+
+      <section id="import-view" class="section" aria-label="採点データの読み込み" hidden>
+        <ul class="source-list">
+          <li class="source-row">
+            <h2 id="performance-source-label" class="source-title">性能改善</h2>
+            <button type="button" class="button" id="choose-file" aria-describedby="performance-source-label">result.tsv を選択</button>
+            <input type="file" id="file-input" accept=".tsv,.txt,text/tab-separated-values,text/plain" aria-labelledby="performance-source-label" hidden>
+            <p id="performance-source-status" class="source-status" role="status">未読込</p>
+          </li>
+          <li class="source-row">
+            <h2 id="incident-source-label" class="source-title">障害対応</h2>
+            <button type="button" class="button" id="choose-incident-file" aria-describedby="incident-source-label">incident_result.tsv を選択</button>
+            <input type="file" id="incident-file-input" accept=".tsv,.txt,text/tab-separated-values,text/plain" aria-labelledby="incident-source-label" hidden>
+            <p id="incident-source-status" class="source-status" role="status">未読込</p>
+          </li>
+          <li class="source-row">
+            <h2 id="uiux-source-label" class="source-title">UI/UX</h2>
+            <button type="button" class="button" id="choose-uiux-file" aria-describedby="uiux-source-label">uiux_result.tsv を選択</button>
+            <input type="file" id="uiux-file-input" accept=".tsv,.txt,text/tab-separated-values,text/plain" aria-labelledby="uiux-source-label" hidden>
+            <p id="uiux-source-status" class="source-status" role="status">未読込</p>
+          </li>
+        </ul>
+        <div id="drop-zone" class="drop-zone">
+          <p>3種類のTSVをここにまとめてドラッグ＆ドロップできます。</p>
+        </div>
+
+        <details id="paste-panel" class="disclosure paste-disclosure">
+          <summary>TSVを直接貼り付ける</summary>
+          <div class="disclosure-body">
+            <label for="paste-source" class="field-label">対象データ</label>
+            <select id="paste-source">
+              <option value="performanceTsv">性能改善</option>
+              <option value="incidentTsv">障害対応</option>
+              <option value="uiuxTsv">UI/UX</option>
+            </select>
+            <label for="paste-input" class="field-label">列名を含めて貼り付け</label>
+            <textarea id="paste-input" rows="4" spellcheck="false"></textarea>
+            <button type="button" class="button" id="load-paste">取り込む</button>
+          </div>
+        </details>
+      </section>
+
+      <div id="notice" class="notice" role="alert" hidden></div>
+
+      <section id="result-controls" class="section results-section" aria-label="採点状況と結果発表" hidden>
+        <dl class="import-summary">
+          <div><dt>参加チーム数</dt><dd id="team-count">—</dd></div>
+          <div><dt>採点データ</dt><dd id="loaded-count">0 / 3</dd></div>
+          <div><dt>チームID照合</dt><dd id="match-status">確認待ち</dd></div>
+        </dl>
+
+        <section id="preview-card" class="preview-section" aria-labelledby="preview-title" hidden>
+          <h2 id="preview-title" class="preview-title" tabindex="-1">集計結果プレビュー</h2>
+          <p id="precision-note" class="meta" hidden>丸め前の得点で順位を判定しています。</p>
+          <div class="table-scroll review-scroll" tabindex="0" aria-label="総合順位と部門別得点">
+            <table class="review-table">
+              <thead>
+                <tr><th scope="col">順位</th><th scope="col">チーム</th><th scope="col" class="num">性能 / 40</th><th scope="col" class="num">障害対応 / 40</th><th scope="col" class="num">UI/UX / 20</th><th scope="col" class="num">総合 / 100</th></tr>
+              </thead>
+              <tbody id="preview-rows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="review-actions">
+          <button type="button" class="button primary" id="start" disabled>結果発表を開始</button>
+        </div>
+      </section>
+
+      <details id="settings" class="disclosure settings">
+        <summary>発表設定</summary>
+        <div class="disclosure-body settings-tools">
+          <button type="button" class="button" data-mode="demo" hidden>リハーサル</button>
+          <button type="button" class="button" id="console-fullscreen">全画面表示</button>
+        </div>
+      </details>
+    </main>
+  </div>
+
+  <div id="presentation" hidden></div>
+</body>
+</html>

@@ -1,0 +1,593 @@
+{
+ "config": {
+  "sizes": {
+   "sm": 800,
+   "md": 1200
+  },
+  "quality": 72
+ },
+ "photos": {
+  "arashiyama-extra": {
+   "w": 1200,
+   "h": 800,
+   "sha": "a4b5c7e4dce341d20aac6d8159d1962033a30ef4594876ecd820ebbb8cc8390e",
+   "sm": "b81d4237ef9fd1a31ba4728cd361bcf1df358c9dd3872890e178f95dc35c45a4"
+  },
+  "arashiyama-hero": {
+   "w": 1600,
+   "h": 1067,
+   "sha": "80af881ce2102e59d33933c8293c300f700c97036ad65f3702cfbf3c15bddef6",
+   "sm": "dad9f831756337c800ca036815481aca4b74dad0d73aa03ca3f3c08157f85ae5",
+   "md": "212323e6491853f372290a5a513b73918bf88d67a25c360f59d26aaa107cba18"
+  },
+  "asakusa-extra": {
+   "w": 1200,
+   "h": 800,
+   "sha": "00791657f23c6beffb258c29de7346b70752e18d6ee79ed62fd5bf35989440e0",
+   "sm": "ecb3d83b857376ee834b81d8bd6a5b8c8bdb331f6475d23976bc0470d3de0b24"
+  },
+  "asakusa-hero": {
+   "w": 1600,
+   "h": 1067,
+   "sha": "de5513602a377a8c1dbedbb83012861cf584f37682dc1f4bd43bf12dae62d7da",
+   "sm": "c47a0fb31e601af107c81dd9474e1399915dad87935ac206625d735e2d4238aa",
+   "md": "87e936143ebc986b99a350beec6f02d2a397c6befa365d862023ad90e14e5650"
+  },
+  "bath-1": {
+   "w": 1200,
+   "h": 800,
+   "sha": "abf3f92e4dfa99e38fb4ced0e3b5ec303b099fa0555476c69d5c6d533f3da6d1",
+   "sm": "4f55f42de37e8a98e7a26baa36394a22bb4302d68991beba8afb8c7a59322e7a"
+  },
+  "bath-2": {
+   "w": 1200,
+   "h": 800,
+   "sha": "b137478eb7c904891f1c75517086e0b3664525f75e13e759bdd8156700dacac8",
+   "sm": "453fecac0d5a8ea4f9d10668976acd4884d8d0dce8bb6c56ea60143d8043dbc6"
+  },
+  "biz-bath": {
+   "w": 1200,
+   "h": 800,
+   "sha": "f0dbc74fb8bcbeb76050e8e02b8ad22db2b4feed1303643cb2ae3db920491be8",
+   "sm": "d98e087e7b9d53134dda55a61cc9b9b4d3d58d901ad19b775c70636191dee390"
+  },
+  "biz-double": {
+   "w": 1200,
+   "h": 800,
+   "sha": "f6cd1497069969dfaa614bcde8e532e25e8f2806a714792263e103d3a935a914",
+   "sm": "180a1cd0f6352c3d2edf494d87fd18d885b67b3ea959e36edbff7fd0d03f4fca"
+  },
+  "biz-single": {
+   "w": 1200,
+   "h": 800,
+   "sha": "3511fa580926eb9139f6542b67511586d3c875de16b61c95121c557241c9a71f",
+   "sm": "1ea86e6126271bfb039a85e6a84cdecc08936c76a851615cbd66e7ae4a4e2514"
+  },
+  "biz-twin": {
+   "w": 1200,
+   "h": 800,
+   "sha": "e61d7accac68cd599f99c3a2b6830e6598e352c7f607399d39a9ea153bd39c77",
+   "sm": "32ee68beaa124bd113565571f73582ae8c3de5fa2a91c344e93c1dc5f7126a93"
+  },
+  "city-bath": {
+   "w": 1200,
+   "h": 800,
+   "sha": "9e1c817230faaca1f73f6670687252d744b7f80f61f60f1fce9f8ff73b6b8722",
+   "sm": "d1f5b295ae4555f9b47a0477bd64d149b37474142ef150b20855a27e2177dd82"
+  },
+  "city-breakfast": {
+   "w": 1200,
+   "h": 800,
+   "sha": "eb1be4ba1025bfd504f18489967b5d3cce522e0a013aa754f20aa85638323a8a",
+   "sm": "c6c774ac38f16c0448503f0912b402e2936d775499e75b251f3c69bacaf9841e"
+  },
+  "city-double": {
+   "w": 1200,
+   "h": 800,
+   "sha": "80cb9200aba38ec6025a998658c1dbd2a33709093aef1a519eec0d01ebb76873",
+   "sm": "a21093d0c4d6edba92e18a97426240fe04b54e542b5ba248c032eb654f9ef7f8"
+  },
+  "city-family": {
+   "w": 1200,
+   "h": 800,
+   "sha": "00da7015d8a2b5f66d3dfd83424e4e7ec00565f73875ca789f107972ce27ddd0",
+   "sm": "da0f827f9f4eee74ae03a76e3eccc5b5388b539c91f362c8cf438cb87b700c9a"
+  },
+  "city-suite": {
+   "w": 1200,
+   "h": 800,
+   "sha": "acf9497f028a4ab124caeeb494dfe493147126d88e01f90a3a783a495d5f09c2",
+   "sm": "18a514689d3ba0f706f4d42d534f016335608ba279cc3545d33f7803ddafdf0d"
+  },
+  "city-twin": {
+   "w": 1200,
+   "h": 800,
+   "sha": "755796987842a25706efcc128b51279fcde9e8485ff974b41b0ff9bdef2b15ee",
+   "sm": "ca1654b110f171901206d229c984b0aec9fc586c0ffb482ce08d2758d8409dd5"
+  },
+  "ginza-extra": {
+   "w": 1200,
+   "h": 800,
+   "sha": "392982ef6de32fd47786ac6a8522be1081c91e45ab35d6a6e10aaa55b08970d9",
+   "sm": "62fa5842123921f283badbc888ef9bf8ec536f7a20693b0132b554d2bebed162"
+  },
+  "ginza-hero": {
+   "w": 1600,
+   "h": 1067,
+   "sha": "6652e60f34eb46f4fb9954b2da2f2e747a493f7c98447a7bc0ed90b5b8548dec",
+   "sm": "1f6a78139f19ad789d5c075949fa0e791f07146014b86bc2b22411abdb271baf",
+   "md": "b5bf59f201244a5c3d96cdcbc169ee7bffb01665f07cd98b2af8dc6460e9014d"
+  },
+  "hakata-extra": {
+   "w": 1200,
+   "h": 800,
+   "sha": "e6867483097eea2d0791cd5c106b03be34c9551a5817d4bd14bd85692d4dc271",
+   "sm": "96c4d309a0f9bbc4fd44af7d242452f96a8afc319f4cc1c496ac2b9ba2cb9a32"
+  },
+  "hakata-hero": {
+   "w": 1600,
+   "h": 1067,
+   "sha": "341d0cc7b832850a3345d09691a78ab356239c930ca37db791b7a866704354b2",
+   "sm": "b29a2e07d7eb9f0b731c6e9117d5e1953b69b83980124c70a1932e0f5b5cfe63",
+   "md": "30ef711e427a8d089f009a5ed7a7570c2e8bf355fa0166954443e65e704bea9c"
+  },
+  "hakone-extra": {
+   "w": 1200,
+   "h": 800,
+   "sha": "692dd5da75a5cdeaad065007cdf2f08699f5b40606ec95bf81df2805fe39120c",
+   "sm": "a1aafc3dec34cc64f68d713d17ef791accc6650e16106e70ef1045d2e2122b2b"
+  },
+  "hakone-hero": {
+   "w": 1600,
+   "h": 1067,
+   "sha": "5f0f5152d1fb6517808ecbef9986e0989836da913c37ca264ace51fc1e9b4620",
+   "sm": "872f1dfc5451d67bc6a948a53e084b0ff14eff9589873e98cebb7a932d385e85",
+   "md": "95aedfd4f7d6facb71910f4efdd105aa9a13fe4e2ef47c6ab29438fd6a4c8192"
+  },
+  "hiroshima-extra": {
+   "w": 1200,
+   "h": 800,
+   "sha": "fa063d82a05fd6c25513e2d5452b9b8cde1ec954bfa7f88c29aa5901d2b2e916",
+   "sm": "8fea13fe6c037197ac6a4f5834a6d2b5208e68bbb4958170623e3804fb182c09"
+  },
+  "hiroshima-hero": {
+   "w": 1600,
+   "h": 1067,
+   "sha": "ffd67e0fef6671c39d474ff8389edc288c2de1f13ba4579ac1464aa0884aa916",
+   "sm": "54860908bbe5aafbf3b066c95bb105a47c3b44974ad91bb4348fb239aceddf08",
+   "md": "fbbd7ecc9390d392b5caa24b00bfed9d3dfa53000d6a7acf9dfb6cfcb022085b"
+  },
+  "ishigaki-extra": {
+   "w": 1200,
+   "h": 800,
+   "sha": "afe6839de70ed99b848cc839b4c36badef3b4cf6e2139c2b0b4e4ac36c143ccf",
+   "sm": "486318c07c70b87e44c4edfa8fccb888edcefff77427dc7381df0ae6092b1be3"
+  },
+  "ishigaki-hero": {
+   "w": 1600,
+   "h": 1067,
+   "sha": "098c6de5222b5d53e4070a376c6f3974ad10254c9a9a3034bf4d4c66b91c5748",
+   "sm": "cb413ec267166df0619391947fae8481d241889b366f81ff47121252a5c2e311",
+   "md": "44b6ff0597dcc511ea59ed688eb2eb772b23f616728a64bdf8223724da3233b0"
+  },
+  "kanazawa-extra": {
+   "w": 1200,
+   "h": 800,
+   "sha": "74731ff52268bd82734a8a782d080c9970a7d27e733f061eed3b83c70ad2c178",
+   "sm": "8ad4de455099b9c985e282f4e5b938d0d0291b4b57f89c4957db09d2d3ed23f5"
+  },
+  "kanazawa-hero": {
+   "w": 1600,
+   "h": 1067,
+   "sha": "bb0f0bfe5a3eb09769f8886b5a2724c4dd9a5ce142611510d51f38ffed8cff9d",
+   "sm": "dd5d0aeb92600b7a0d6a084008dd5779bb8f09ce82f05ca34117fe5ee115f461",
+   "md": "a0364bd5e354b736096090fe8d1a7cb0b68b1fe396a79c55c4cc87f1a4a2e23e"
+  },
+  "karuizawa-extra": {
+   "w": 1200,
+   "h": 800,
+   "sha": "b780e66268f82ebaf7051c8aae55e68d4c92d85cb7f69d66775afd8ec2f38a78",
+   "sm": "5f35fb6153bc8adc14979a6090a78168dcd9a718d1db7511fee8cc29dc0c524c"
+  },
+  "karuizawa-hero": {
+   "w": 1600,
+   "h": 1067,
+   "sha": "07a854b1c148ec43067f492310d991ec6c0a869725e8136b74002269c66a5fcd",
+   "sm": "3705f3a7b7a9e8ba4141de957f0d8aac629929589e1a859554ba4a2513af3cd1",
+   "md": "5ad63c95cb934aaa2a155e5fd66c72283af7ff8a78cbeba8721314198d7bb74a"
+  },
+  "kobe-extra": {
+   "w": 1200,
+   "h": 800,
+   "sha": "5a21a29506cbf06d568e3770d79936c3813f4ddd21200cf4e94a257de733cc85",
+   "sm": "626dac6d5fd0e5b64d5ab7859c49f2834587c5de171a9a7298a40aab159acc60"
+  },
+  "kobe-hero": {
+   "w": 1600,
+   "h": 1067,
+   "sha": "f3de0c4e0e7c947f8aaec28b1d4605184ac32ba803ac8b746dbaa0d691100ada",
+   "sm": "f0323bd5b7218ad7215e30fa6a266652c2c4e087971651e6234eb9d53e92d16b",
+   "md": "22f9b648ef11583328aa0b05e68ee7a9441512f5a9bbf48aca71f3ef293219c6"
+  },
+  "kyoto-breakfast": {
+   "w": 1200,
+   "h": 800,
+   "sha": "d3688f788dcbb831f025940cb3df8414c33d766eaae6d795bac6ba9144f11a22",
+   "sm": "ff2363cfd10ee3ea116ae69ef47a5b158a0f35e3005813e642e89764ef1cbbac"
+  },
+  "kyoto-hero": {
+   "w": 1800,
+   "h": 1200,
+   "sha": "3af1825da13521a3a6178c11bc3bcf7e0b5577f548710260f7908de87109f113",
+   "sm": "642fbcdae48dfd05060f8ce8e3ae6528e2cfa2c95924c0e2f79036cb02d17a6b",
+   "md": "2d548b462be2dc779b03244b2f63f8dc93149081e88193992de5bd77611fd20b"
+  },
+  "kyoto-pagoda": {
+   "w": 1200,
+   "h": 800,
+   "sha": "7eba718b9461b9a1184568a8e09178a2def72d61bf865518bdfe5ab7f8cee62e",
+   "sm": "908eaf3def251ad5a85fe1fe65570d34a883c90441771d92e0b55e8aed5d330e"
+  },
+  "kyoto-std": {
+   "w": 1200,
+   "h": 800,
+   "sha": "d868091cf9f9664d802ba2b6a7e2ab441f154d2da524aae80c0e4b3c48c7186f",
+   "sm": "88cc7b073ea245f0bb5f69aa683888ea5b66e4cd31c5e332ab3ed161a01169b4"
+  },
+  "kyoto-ste": {
+   "w": 1200,
+   "h": 800,
+   "sha": "f37937786fa186d2234e79b95d006aada808e2f8918a9cc19fc696983991fd38",
+   "sm": "c2a612a25440c1380c2d330014f0b8dc888b08d6adbeb3d711178a2eda124846"
+  },
+  "kyoto-tatami": {
+   "w": 1200,
+   "h": 800,
+   "sha": "2d8739ff9628038e4e8e36d0956f11c8d42b392f0ce85199b4f2f3aca09b6372",
+   "sm": "d069c38b89c521d4130bd8ee962fc636ca6a34a194fe2bd98e62d90cb27385b7"
+  },
+  "kyoto-tatami2": {
+   "w": 1200,
+   "h": 800,
+   "sha": "98a95861fda5fb3a7399fc30408ecd9bfd3705dff44e86d442d4bf0147d158db",
+   "sm": "fc3de188d274f4f2775e938ad249502daa3e048eff6b2ba8109650bbc1151726"
+  },
+  "kyoto-twn": {
+   "w": 1200,
+   "h": 800,
+   "sha": "c5cdcb853b2845b2c104a600932690ccc0dd0cc9721dbcb4b3bf4a92204a7a3b",
+   "sm": "5f3c77e837d2ff46cfb4d069c8ad5fbb032c2ceb9911e62a11d9aa1624c83d7f"
+  },
+  "miyako-extra": {
+   "w": 1200,
+   "h": 800,
+   "sha": "c7e45229c894510002a3dd527513cd5dc3fd23b1712c3b2fa92773968cdd9a5c",
+   "sm": "97364ec002694e04e9ba1bbd6b46f8a7a476bb019712595e15601f8351c2dd6d"
+  },
+  "miyako-hero": {
+   "w": 1600,
+   "h": 1067,
+   "sha": "772cfce049dcad13f41dc09fed46ba184ac9ac737dcd83cbca3dae226b1a1cb7",
+   "sm": "e9c7917b7ae5c8a46d334a15a0d4f4bf4eb6536a9e242ba9b0e65d5f713f584b",
+   "md": "94195c5c85e9bf7a84af93eee9424dcf23bcb6cd4cad6124e79ffed934aab139"
+  },
+  "nagoya-extra": {
+   "w": 1200,
+   "h": 800,
+   "sha": "e45703d792f28f0284fccbaa1a170d52e40dadf938c4336866e05ebde35d95cd",
+   "sm": "2509f427133f7ace008627f69cab7976be7fe81d39cf179c1e9f422382ba8169"
+  },
+  "nagoya-hero": {
+   "w": 1600,
+   "h": 1067,
+   "sha": "e0beb9b6e6f671c16d2a66bb4cac948b0f49261b2db212957581cb311312e90d",
+   "sm": "67e18878efeef40628a1a3e1152689e88f1da662dc09f029b7f0a7b0bd928669",
+   "md": "b7c1a9620116c4b9d20625e96cec6edaa9ac1c7a18f0caec524eedf37a8323e8"
+  },
+  "naha-extra": {
+   "w": 1200,
+   "h": 800,
+   "sha": "b8cecd405ac897817134485ca4dc83a20ad80871dda229eb1f72b5c180c0afba",
+   "sm": "78895632b0fbeb2b5352154a12671c1e434b8cb457c37ce4708791560491bfa6"
+  },
+  "naha-hero": {
+   "w": 1600,
+   "h": 1067,
+   "sha": "48228e3ea369528205f1d235eb37c2ed12e60270ab995a88f853d7a818a7c2c7",
+   "sm": "6c14990de3c1b41776e0c23406fd96f6d1e1b8217257aa33140febf4c2e60c63",
+   "md": "37400dec052b0f0bd437aa32712064726e219e49d221ecaa36195ea4cd4f0852"
+  },
+  "namba-extra": {
+   "w": 1200,
+   "h": 800,
+   "sha": "23d90330a8682de0a797d247a8402f12aa197b6a5da9d73158262698ac253a94",
+   "sm": "56240364073c07e5eabc2e9ace10f53ae237ea85a42727aef7fd0787565326f4"
+  },
+  "namba-hero": {
+   "w": 1600,
+   "h": 1067,
+   "sha": "c6cd3328116f7752cae7a71286dc9962e8f8b94b6168d6877c26db4c454eeb45",
+   "sm": "e7206116c9f96739a91fd3c98a222f5f949ec8b22aae982aa3a3da98c8182bf4",
+   "md": "09ce40f3ec097dabe6841fc4d2e303274c9b4ee567b4f70d93336cf79a59b133"
+  },
+  "niseko-extra": {
+   "w": 1200,
+   "h": 800,
+   "sha": "d3a0edeb20811a7038451423320e98f46c7771c0109640b087cd8327197a6993",
+   "sm": "ce26f129ee7a1e7ab89b155b0370bd15b68c4aba5531e21372e56c19acb1fef4"
+  },
+  "niseko-hero": {
+   "w": 1600,
+   "h": 1067,
+   "sha": "3d873a2f7821c6d7f6f109b818b521bb81f3935b12f1104f8a0ca487ccfdba0c",
+   "sm": "cec860b721c0afa9ced3901d70e31f4c8bd3c24766907130af343b7746a70e75",
+   "md": "76292213f2cc1691ec4e66aaa00d63647717b0048999e873a63671b2968da38b"
+  },
+  "okinawa-beach": {
+   "w": 1200,
+   "h": 800,
+   "sha": "ab36dedcce790d9de47a3b5f240b27fb18e5d2a1dd28e82167fd2c3144451022",
+   "sm": "193cdd4daf02d2c5a73c4b0adeb00e2bcb6dcfdfb31c0b38111ccd45263af065"
+  },
+  "okinawa-breakfast": {
+   "w": 1200,
+   "h": 800,
+   "sha": "9b773eacf1bc21f7311fb2e8028d2fc58fa3275227c0293284850e25ef50a3c3",
+   "sm": "3f86bcc18e7edd521c43d6367ad51010d3a37ef2eaa35505209f8dd2afa625f8"
+  },
+  "okinawa-fam": {
+   "w": 1200,
+   "h": 800,
+   "sha": "755796987842a25706efcc128b51279fcde9e8485ff974b41b0ff9bdef2b15ee",
+   "sm": "ca1654b110f171901206d229c984b0aec9fc586c0ffb482ce08d2758d8409dd5"
+  },
+  "okinawa-hero": {
+   "w": 1800,
+   "h": 1200,
+   "sha": "d5f526ef9d8c70bae3164943b35649cde5cc41b40fead90d01e65c81ecdef39e",
+   "sm": "d1a1f0805615d082f990a6e1afd3c67b3fa5d219521d26c62e5499db497fa273",
+   "md": "38a2072002d42274e231d85d3943f152199b14bb934ece2bcff9fce8e9517a63"
+  },
+  "okinawa-hotel": {
+   "w": 1200,
+   "h": 800,
+   "sha": "d56c7f385b69eb515a981d6e96f429dc8f0bbcedc1e5c8c7df2b5c19e3a5f795",
+   "sm": "136432bb8b5ed7830e23fafbf0bab9a9f07c69aa28d3112f0750341c23507cba"
+  },
+  "okinawa-pool": {
+   "w": 1200,
+   "h": 800,
+   "sha": "4273bf804de941f7c81eb80e539046e4bf9b6dd9814a1a037dd84c4bd00748b5",
+   "sm": "14fc982a0042390998a20c4ce4f3c9bf1f65585ce1d6ab621a2047d011c10cec"
+  },
+  "okinawa-std": {
+   "w": 1200,
+   "h": 800,
+   "sha": "755c11ee22053797bd35278880cc1a0215b47116c695e3e0001f9ffb4ba60fe3",
+   "sm": "3556c188589756c4db44e5e49aa142ebbe2ae8e570a4d29c02dbfaaedc5483a5"
+  },
+  "okinawa-ste": {
+   "w": 1200,
+   "h": 800,
+   "sha": "bbb7f7d8c1d9f83c8deabab7bb5ba061980916c984da0c8a807f4ce6a4452724",
+   "sm": "b7014212b85ae478ab9a57c50e572f31c86b98031c59e587b160e5c2256bf4a7"
+  },
+  "okinawa-twn": {
+   "w": 1200,
+   "h": 800,
+   "sha": "5e9c057b3ee4b73283ff92db621538ab729c2d45535eb13294f1c2985305f8f0",
+   "sm": "16f5639b04a71c4a58a0445d032f5390c9171cd15e91d1301d76011e05b05a1c"
+  },
+  "resort-breakfast": {
+   "w": 1200,
+   "h": 800,
+   "sha": "d3688f788dcbb831f025940cb3df8414c33d766eaae6d795bac6ba9144f11a22",
+   "sm": "ff2363cfd10ee3ea116ae69ef47a5b158a0f35e3005813e642e89764ef1cbbac"
+  },
+  "resort-family": {
+   "w": 1200,
+   "h": 800,
+   "sha": "2906b3afe381b9c03ccb19556919b3bbacaa3974432f4c0714df13f6d361ac33",
+   "sm": "100f57a551a9f8057f8bd3319a148ccb8bd3d2abe3c52dda7a3a77de37f05238"
+  },
+  "resort-garden": {
+   "w": 1200,
+   "h": 800,
+   "sha": "fb86ed4f5c518d897696f630adf2da33bfdb4b3804fe9c428572a44a9e7ade0e",
+   "sm": "4574d95e43f941a25f338e429dd2bddfbc07aad04a1f8a989f554f910984b306"
+  },
+  "resort-mountain": {
+   "w": 1200,
+   "h": 800,
+   "sha": "eb9a904577d9772828a55cf6e40edcd2a6878fbce61c1eb1e41fa4b4d6c93005",
+   "sm": "a113f57dea752e93fd8a1a59496a51da5e0c51d2b8b6a4bbc0b9ffd6e4f1fe4c"
+  },
+  "resort-ocean": {
+   "w": 1200,
+   "h": 800,
+   "sha": "612ecdcdd14ab0e2f445cc8e1ef767431839d0a8e5289c1dbb4cee6bf48d3a7d",
+   "sm": "f7664d6afd4b2d941b9edf5ab4036ca61800d4cd8c2d084808dd94bc9647ebdc"
+  },
+  "resort-villa": {
+   "w": 1200,
+   "h": 800,
+   "sha": "cab7c648992189edbc26a2945c0ed96b5dc94a279c6e06f25fc0575f96064893",
+   "sm": "33e2066a7bd3a0b4dad4cc9f1da382b757c14923c7ce730a6ae5cf50b6f8dc40"
+  },
+  "ryokan-kaiseki": {
+   "w": 1200,
+   "h": 800,
+   "sha": "634265d165489902b2745c5400321fd99792ce2166936da5f9d8bcf28bc1eec4",
+   "sm": "2302218239138b4b851391758604802dbaedfd9f3e8560b5fa2fe0ad8d54264d"
+  },
+  "ryokan-onsen": {
+   "w": 1200,
+   "h": 800,
+   "sha": "7c31ea05ca7c077b566a8dd1d5a7d23839629801395b3857048327a239c86514",
+   "sm": "ddbf2c351f44d280cd166f104657cb477b1b810b2ab259869a80bd4fd766029b"
+  },
+  "ryokan-rotenburo-room": {
+   "w": 1200,
+   "h": 800,
+   "sha": "3bcbd79956f81c64674969926e400944bff2c57d08d17bb09e9c9513c5867b16",
+   "sm": "930e4fd69320213ce3fb519ff9dc02acc90a8ff639e6808641602c777ec5dba4"
+  },
+  "ryokan-washitsu": {
+   "w": 1200,
+   "h": 800,
+   "sha": "21970e8514527764d83e5ac123ae5cb5512a82a1cccb371d90a47956b6aba9d0",
+   "sm": "48ee20ed5c289a888ea527db3f155516b5a227dcd570eee7e620aa837555f5fd"
+  },
+  "ryokan-washitsu2": {
+   "w": 1200,
+   "h": 800,
+   "sha": "cb9143ce6f88e29169f12cd596169fda4046bf16b5ca69aeaeb56be718699b35",
+   "sm": "eec7e6eae5167e4598078c77509e71dac72f294b36ab1fece4a3008c7d26869c"
+  },
+  "ryokan-wayo": {
+   "w": 1200,
+   "h": 800,
+   "sha": "2d8739ff9628038e4e8e36d0956f11c8d42b392f0ce85199b4f2f3aca09b6372",
+   "sm": "d069c38b89c521d4130bd8ee962fc636ca6a34a194fe2bd98e62d90cb27385b7"
+  },
+  "sapporo-extra": {
+   "w": 1200,
+   "h": 800,
+   "sha": "ad886e1985646931a32dac65f8f255be9234bed0c548246e5e9ae04fccd35c29",
+   "sm": "bfd5ffde05b50afea8f865e4090b4f5d44d71f21bf5143a46ac14c17901324e1"
+  },
+  "sapporo-hero": {
+   "w": 1600,
+   "h": 1067,
+   "sha": "457b6157f7c326fe8dfab0192377dcfb74ab38238fdb03d99947b5e7399ce34a",
+   "sm": "c3ab42b8c5837394f7ffc939f3bf0a0e2b4f9cc3e19acbea67c0d645045b854a",
+   "md": "1f6c34d4709426147de4ea90ebb37135a4c28a30c474264788720753c1f1c50f"
+  },
+  "sendai-extra": {
+   "w": 1200,
+   "h": 800,
+   "sha": "0539df2610d79a849656e8b2467404fcd60f1c5819650e5fd6b5794fd7a0c0f2",
+   "sm": "43ca0905540476a3b9e5f0dd2bb71ad42d06c2a94fc61f8faee9dcf3b7e7b4eb"
+  },
+  "sendai-hero": {
+   "w": 1600,
+   "h": 1067,
+   "sha": "4c6fd6ae79eed43476f8b450978bcbb5374228e7cdef3a773c38db48fc1dbba4",
+   "sm": "3d8b355a3ef67a45a4e2fabfda2588dcbd5e8d07f30b2ad7456a34f6ffe2afea",
+   "md": "2daa5e777be7d2c1da7b327f9e82a0176db69b5a61fde5d845c9574e283b7b17"
+  },
+  "shinjuku-extra": {
+   "w": 1200,
+   "h": 800,
+   "sha": "170bf6f5fb93eb2cdd82dca87c146c377c0c71c10b8372f547a8b51806d737ec",
+   "sm": "81d68c2efd74a5c85d433666e6d58262cdce1ac8937a7e86bc287050d4a00759"
+  },
+  "shinjuku-hero": {
+   "w": 1600,
+   "h": 1067,
+   "sha": "9e1597c9da7010719c7a5baf073108c9b01b508e78e11f627f50b775349ffa58",
+   "sm": "fc6f0b089569ff061e0722905fe6a2d5dca39567e8182e51fcb2ef48a68770fa",
+   "md": "9cb16f2812e1dbc2f52a0c4caafa340f7328e0c3ebcc9534f96ec49e01ca0f8a"
+  },
+  "tokyo-breakfast": {
+   "w": 1200,
+   "h": 800,
+   "sha": "0b45b2ecca125eb3b8866060701bf1c5b331a0127c5a59ed188cc00c4b60c36a",
+   "sm": "3ff9fe708bd249aeeea9311099cfc1a8ff0dad3e503d6960e9dd4989b5e86f8c"
+  },
+  "tokyo-dusk": {
+   "w": 1200,
+   "h": 800,
+   "sha": "a321edd0d1cbed52f1cc4ad83d75ab955c2618357a614a431a88d1dee6bfb0a1",
+   "sm": "f776de0c23ebaade3dcb6e1fc87a6623b96bb672e6ba5aa1fb89fd1cff6d032c"
+  },
+  "tokyo-fam": {
+   "w": 1200,
+   "h": 800,
+   "sha": "6987c2749c57ba881604f85f8cfb5d2d4118e90a4f289184f9bdcbd3eba82a52",
+   "sm": "06dbb88206e4e7fd6360025ad9754b27422f5ff3a3692d99f65f51aff235384c"
+  },
+  "tokyo-hero": {
+   "w": 1800,
+   "h": 1200,
+   "sha": "7903431d8f8710a3a22af559be5a6c0723a7409f990950ee5c2c9b39fb02847d",
+   "sm": "f67864b017c03b7451f02864df8980d40558f06bf645dcbdf56d23cfac3df208",
+   "md": "ad335995dd06b04f0d0ba7c442edd1bf1b9b116a013c32307a43e5691c4d4a24"
+  },
+  "tokyo-lobby": {
+   "w": 1200,
+   "h": 800,
+   "sha": "ac509e4aa8484048f6a68456a0f229f969546fc7538dc7617891b9220c1ad263",
+   "sm": "819e7afc437ac45166c4904ddcf0bdf4c62fcd89b8080dd0f7aaf24719f011d6"
+  },
+  "tokyo-nightview": {
+   "w": 1200,
+   "h": 800,
+   "sha": "2066e63181400335cd8100b315da059d702d1af5dc0efdabfc740871cc2bd6af",
+   "sm": "2df3a010380595ee8eb86a45ab413c0c3ad0fe998b00e9aefd1a1fd43e4a71df"
+  },
+  "tokyo-restaurant": {
+   "w": 1200,
+   "h": 800,
+   "sha": "5d9e1ac46979e30ea10e1469b16dcb6b722049e80ffad7fe091d8800b733e9c6",
+   "sm": "24dbfdc2e61fc44afce6ef0184156c4c9107dc968f480bafc9e25c80e5d8efbe"
+  },
+  "tokyo-std": {
+   "w": 1200,
+   "h": 800,
+   "sha": "06a0b0a59684ced5f209f06304e5b541757ca6b4e3607a85aa76ca53edb25dff",
+   "sm": "6927b6b86526668235db259a90d7fb234b84d9faa6b3e357cf6c4aaca9ba616d"
+  },
+  "tokyo-ste": {
+   "w": 1200,
+   "h": 800,
+   "sha": "8f6403ec82424a0b753f7f86e36cf102a7acc7fb3b69df66834a6f274c0cb92d",
+   "sm": "09169bb00dc26322a64375d5b8b5e3fbd77cf7cdb74363baacf73493d5f51cae"
+  },
+  "tokyo-twn": {
+   "w": 1200,
+   "h": 800,
+   "sha": "52256c07f7eebfdde8d3e6517349cc00cc20470ec43680fdd5e721b6e5359fc5",
+   "sm": "c82f489dd097ca1fc98f8ade5ca959bb77600ae602d3b5936a83a183590eb984"
+  },
+  "umeda-extra": {
+   "w": 1200,
+   "h": 800,
+   "sha": "f284a2b2ab6aa6bc7428340c0a830b626b67faf39cf90385a92bc575a78a9178",
+   "sm": "c0525a9b79700a1813f80294737b8be118ef967bd627c4648a109027bfca8228"
+  },
+  "umeda-hero": {
+   "w": 1600,
+   "h": 1067,
+   "sha": "a9b6ceb9a0801d3546d44c01be614c79dae159fc7b45fefae1c9c668638149a7",
+   "sm": "87c6c1fb041a5bf1df2438cc457e0e77e7fd1c5ff16946a14adc9e4dc50a9e5f",
+   "md": "405d1d6a8d67f22c2778a321554eed9b6c3a187125c25d2f5e50e5b4e70da7d7"
+  },
+  "yokohama-extra": {
+   "w": 1200,
+   "h": 800,
+   "sha": "246d915ae05f0313015be56097d3afb9ad62c7631109e0fd066bee2abb411d44",
+   "sm": "48308d455ca8f7025f4358679e38a980ba90faadbba46658216b6b96921e3447"
+  },
+  "yokohama-hero": {
+   "w": 1600,
+   "h": 1067,
+   "sha": "b40bae335f47a35eee462fa2505d0d9a7e15cf98512aa8779df2416f6a789c85",
+   "sm": "618a16faa86d39d6a94209964c87415ba736718c0f6bf0cc677dd98217666bb9",
+   "md": "dad4358f58eddc6f9988857dda037e7a7f37541fe5b7c4f8bf3f5de2cbf1ea48"
+  },
+  "yufuin-extra": {
+   "w": 1200,
+   "h": 800,
+   "sha": "1a71614164803a979e726643d95eb38e98390896e0a33f73e04c19fa2bd59574",
+   "sm": "43f7b4c27b9d28f77f966221b2d131ed0078a12523a61e702e340a5d602a97ad"
+  },
+  "yufuin-hero": {
+   "w": 1600,
+   "h": 1067,
+   "sha": "39796f75ecc1674cfb44d1cc0c7accf8c38f1619894fb582c19568041fe879e3",
+   "sm": "87e258d3feecc8574d6ab585d760be69d097552bea14a70fb022edf32de2e50a",
+   "md": "1cdb4a97a629c9e7a0401a246a83ba93b10f6fd95e1e83f53eb789ad5d2b2ccf"
+  }
+ }
+}

@@ -1,0 +1,285 @@
+/* ②お客様向け画面（予約サイトの型：大きな写真・検索窓・カード・詳細・3段階の予約）
+   色・余白・文字の大きさは styles.css のトークンだけを使う */
+.icon { flex: none; vertical-align: -3px; }
+.page-head { margin-bottom: var(--sp-5); }
+.page-head h1 { margin-bottom: var(--sp-2); }
+.page--narrow { max-width: 880px; }
+.hint { font-weight: 400; font-size: var(--fs-xs); color: var(--text-3); }
+.check { display: flex; align-items: center; gap: var(--sp-2); font-weight: 400; color: var(--text); font-size: var(--fs-sm); cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--brand); }
+.stars { color: var(--star); font-size: var(--fs-sm); letter-spacing: 1px; vertical-align: 2px; }
+.urgent { color: var(--danger); font-size: var(--fs-xs); font-weight: 700; }
+.soldout { font-weight: 700; color: var(--text-3); font-size: var(--fs-lg); }
+.price small { font-size: var(--fs-sm); font-weight: 600; margin-left: 2px; }
+.section { margin-top: var(--sp-7); }
+.section__head { margin-bottom: var(--sp-4); }
+.section__head h2 { font-family: var(--font-serif); font-size: var(--fs-xl); margin: 0 0 var(--sp-1); }
+.section__head p { margin: 0; }
+.info { display: flex; align-items: center; gap: var(--sp-2); }
+
+/* ---------- トップの大きな写真 ---------- */
+.hero { position: relative; background-size: cover; background-position: center 60%; color: #fff; }
+.hero__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(10 16 30 / 45%) 0%, rgb(10 16 30 / 25%) 45%, rgb(10 16 30 / 70%) 100%); }
+.hero__inner { position: relative; padding-top: 96px; padding-bottom: 72px; }
+.hero__eyebrow { font-size: var(--fs-xs); letter-spacing: .2em; opacity: .9; margin-bottom: var(--sp-3); }
+.hero__title { color: #fff; font-size: clamp(28px, 4.4vw, 48px); margin: 0 0 var(--sp-3); text-shadow: 0 2px 16px rgb(0 0 0 / 35%); }
+.hero__lead { font-size: var(--fs-lg); opacity: .95; margin-bottom: var(--sp-6); text-shadow: 0 1px 8px rgb(0 0 0 / 40%); }
+
+/* ---------- 検索窓 ---------- */
+.searchbox { display: grid; grid-template-columns: 1.4fr 1fr 1fr .9fr auto; gap: var(--sp-2); align-items: end;
+  background: var(--surface); border-radius: var(--radius-lg); padding: var(--sp-3); box-shadow: var(--shadow); color: var(--text); }
+.searchbox--noarea { grid-template-columns: 1fr 1fr .9fr auto; }
+.searchbox--hero { border: 3px solid var(--gold); }
+.searchbox--bar { border: 1px solid var(--border); box-shadow: none; }
+.searchbox label { gap: 4px; }
+.searchbox label > span { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-xs); color: var(--text-3); }
+.searchbox__submit { height: var(--control-h); padding: 0 var(--sp-6); }
+.searchbox__error { grid-column: 1 / -1; margin: 0; color: var(--danger); font-size: var(--fs-sm); }
+@media (max-width: 860px) {
+  .searchbox, .searchbox--noarea { grid-template-columns: 1fr 1fr; }
+  .searchbox__area, .searchbox__submit { grid-column: 1 / -1; }
+}
+.searchbar-band { background: var(--band); padding: var(--sp-4) 0; }
+
+/* ---------- セールの帯 ---------- */
+.sale-banner { display: flex; align-items: center; gap: var(--sp-4); flex-wrap: wrap; text-decoration: none; color: var(--text);
+  background: var(--surface); border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--border)); border-radius: var(--radius); padding: var(--sp-4) var(--sp-5); }
+.sale-banner:hover { box-shadow: var(--shadow); }
+.sale-banner__tag { display: inline-flex; align-items: center; gap: 6px; background: var(--danger); color: var(--danger-ink); font-weight: 700; font-size: var(--fs-xs); padding: 4px 10px; border-radius: 999px; }
+.sale-banner__body { display: grid; flex: 1; min-width: 220px; }
+.sale-banner__body span { color: var(--text-2); font-size: var(--fs-sm); }
+.sale-banner__go { display: inline-flex; align-items: center; gap: 4px; color: var(--link); font-weight: 600; font-size: var(--fs-sm); }
+
+/* ---------- エリア（トップ） ---------- */
+.dest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--sp-4); }
+.dest-card { display: grid; text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); overflow: hidden; transition: box-shadow .2s, transform .2s; }
+.dest-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+.dest-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.dest-card__body { display: grid; gap: var(--sp-1); padding: var(--sp-4) var(--sp-4) var(--sp-5); }
+.dest-card__area { font-size: var(--fs-xs); color: var(--text-3); letter-spacing: .06em; }
+.dest-card__name { font-family: var(--font-serif); font-size: var(--fs-lg); }
+.dest-card__catch { font-size: var(--fs-sm); color: var(--text-2); margin-bottom: var(--sp-2); }
+
+/* ---------- 選ばれる理由 ---------- */
+.reasons { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--sp-4); }
+.reason { display: grid; gap: var(--sp-2); padding: var(--sp-5); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.reason .icon { color: var(--gold); }
+.reason p { margin: 0; }
+
+/* ---------- 評価 ---------- */
+.score { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.score__num { background: var(--brand); color: var(--brand-ink); font-weight: 700; font-size: var(--fs-lg); min-width: 44px; height: 40px;
+  display: grid; place-items: center; border-radius: 8px 8px 8px 0; font-variant-numeric: tabular-nums; }
+.score { flex: none; }
+.score__text { display: grid; line-height: 1.3; font-size: var(--fs-sm); white-space: nowrap; }
+.score__text .muted { font-size: var(--fs-xs); }
+.score--compact .score__num { min-width: 36px; height: 32px; font-size: var(--fs-md); }
+
+/* ---------- 検索結果 ---------- */
+.page--results { display: grid; grid-template-columns: 240px 1fr; gap: var(--sp-5); align-items: start; padding-top: var(--sp-5); }
+@media (max-width: 900px) { .page--results { grid-template-columns: 1fr; } }
+.filters { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--sp-4); position: sticky; top: 80px; }
+@media (max-width: 900px) { .filters { position: static; } }
+.filters__title { font-size: var(--fs-md); margin: 0 0 var(--sp-3); }
+.filters fieldset { border: 0; border-top: 1px solid var(--border); margin: 0; padding: var(--sp-3) 0 var(--sp-2); display: grid; gap: var(--sp-2); }
+.filters legend { font-size: var(--fs-xs); font-weight: 700; color: var(--text-3); padding: 0; margin-bottom: var(--sp-2); }
+.results { display: grid; gap: var(--sp-4); min-width: 0; }
+.results__head { display: flex; justify-content: space-between; align-items: end; gap: var(--sp-3); flex-wrap: wrap; }
+.results__title { font-size: var(--fs-xl); margin: 0 0 var(--sp-1); }
+.results__head p { margin: 0; }
+.sort { display: flex; align-items: center; gap: var(--sp-2); }
+.sort select { width: auto; height: 38px; }
+
+.hotel-card { display: grid; grid-template-columns: 280px 1fr 200px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); overflow: hidden; transition: box-shadow .2s; }
+.hotel-card:hover { box-shadow: var(--shadow); }
+.hotel-card--skeleton, .room-card--skeleton { display: block; height: 220px; background: linear-gradient(90deg, var(--surface) 0%, var(--surface-2) 50%, var(--surface) 100%);
+  background-size: 200% 100%; animation: shimmer 1.2s infinite; border-radius: var(--radius-lg); border: 1px solid var(--border); }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.hotel-card__photo img { width: 100%; height: 100%; min-height: 220px; object-fit: cover; display: block; }
+.hotel-card__body { padding: var(--sp-4) var(--sp-5); display: grid; gap: var(--sp-2); align-content: start; }
+.hotel-card__top { display: flex; justify-content: space-between; gap: var(--sp-2) var(--sp-3); align-items: start; flex-wrap: wrap; }
+.hotel-card__top > div:first-child { flex: 1 1 260px; } /* 名前を優先し、入らなければ評価は下へ */
+.hotel-card__area { display: flex; align-items: center; gap: 4px; font-size: var(--fs-xs); color: var(--text-3); margin: 0; }
+.hotel-card__name { font-family: var(--font-serif); font-size: var(--fs-xl); margin: 0; }
+.hotel-card__name a { color: var(--text); text-decoration: none; }
+.hotel-card__name a:hover { color: var(--link); }
+.hotel-card__catch { color: var(--text-2); font-size: var(--fs-sm); margin: 0; }
+.hotel-card__highlights { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: var(--fs-sm); color: var(--ok); }
+.hotel-card__highlights li { display: flex; align-items: center; gap: 6px; }
+.hotel-card__price, .room-card__price { border-left: 1px solid var(--border); padding: var(--sp-4); display: flex; flex-direction: column;
+  align-items: flex-end; justify-content: flex-end; gap: 2px; text-align: right; }
+.hotel-card__price .btn, .room-card__price button { margin-top: var(--sp-3); width: 100%; }
+@media (max-width: 1100px) {
+  .hotel-card { grid-template-columns: 220px 1fr; }
+  .hotel-card__price { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--border); flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sp-3); }
+  .hotel-card__price .btn { width: auto; margin: 0; }
+}
+@media (max-width: 640px) { .hotel-card { grid-template-columns: 1fr; } .hotel-card__photo img { min-height: 0; aspect-ratio: 16 / 9; } }
+
+.amenities { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); font-size: var(--fs-sm); color: var(--text-2); }
+.amenities li { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ---------- ホテル詳細 ---------- */
+.crumbs { display: flex; gap: var(--sp-2); font-size: var(--fs-xs); color: var(--text-3); margin-bottom: var(--sp-4); flex-wrap: wrap; }
+.crumbs a { color: var(--text-2); display: inline-block; padding: 4px 0; } /* スマホで指で押せる高さ（24px 以上）に */
+.page--hotel { padding-top: var(--sp-5); }
+.hotel-head { display: flex; justify-content: space-between; gap: var(--sp-4); align-items: end; flex-wrap: wrap; margin-bottom: var(--sp-4); }
+.hotel-head__name { margin: 0 0 var(--sp-1); }
+.hotel-head p { margin: 0; }
+.gallery { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 200px 200px; gap: var(--sp-2); border-radius: var(--radius-lg); overflow: hidden; }
+.gallery__item { all: unset; position: relative; cursor: zoom-in; overflow: hidden; background: var(--surface-2); }
+.gallery__item:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.gallery__item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s; }
+.gallery__item:hover img { transform: scale(1.03); }
+.gallery__item--main { grid-row: span 2; }
+.gallery__more { position: absolute; right: var(--sp-2); bottom: var(--sp-2); background: rgb(0 0 0 / 65%); color: #fff; font-size: var(--fs-xs); padding: 4px 10px; border-radius: 999px; }
+@media (max-width: 720px) {
+  .gallery { grid-template-columns: 1fr 1fr; grid-template-rows: 220px 120px; }
+  .gallery__item--main { grid-column: 1 / -1; grid-row: auto; }
+  .gallery__item:nth-child(n+4) { display: none; }
+}
+.hotel-layout { display: grid; grid-template-columns: 1fr 320px; gap: var(--sp-5); margin-top: var(--sp-6); align-items: start; }
+@media (max-width: 900px) { .hotel-layout { grid-template-columns: 1fr; } }
+.hotel-about__catch { font-family: var(--font-serif); font-size: var(--fs-xl); margin: 0 0 var(--sp-3); }
+.hotel-about h3 { margin-top: var(--sp-5); }
+.hotel-facts h3 { margin-bottom: var(--sp-3); }
+.hotel-facts dl, .summary dl, .confirm-list { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-2) var(--sp-4); margin: 0; font-size: var(--fs-sm); }
+.hotel-facts dt, .summary dt, .confirm-list dt { color: var(--text-3); }
+.hotel-facts dd, .summary dd, .confirm-list dd { margin: 0; }
+
+.room-card { display: grid; grid-template-columns: 300px 1fr 220px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: var(--sp-4); }
+.room-card--soldout { opacity: .65; }
+.room-card__photo { all: unset; position: relative; cursor: zoom-in; display: block; }
+.room-card__photo img { width: 100%; height: 100%; min-height: 220px; object-fit: cover; display: block; }
+.room-card__count { position: absolute; left: var(--sp-2); bottom: var(--sp-2); background: rgb(0 0 0 / 65%); color: #fff; font-size: var(--fs-xs); padding: 2px 10px; border-radius: 999px; }
+.room-card__body { padding: var(--sp-4) var(--sp-5); display: grid; gap: var(--sp-3); align-content: start; }
+.room-card__name { font-size: var(--fs-lg); margin: 0; }
+.room-specs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2) var(--sp-4); font-size: var(--fs-sm); color: var(--text-2); }
+.room-specs li { display: flex; align-items: center; gap: 6px; }
+.room-features { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.room-features li { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-xs); background: var(--surface-2); padding: 3px 10px; border-radius: 999px; color: var(--text-2); }
+.room-card__policy { display: flex; align-items: center; gap: 6px; color: var(--ok); font-size: var(--fs-sm); margin: 0; }
+@media (max-width: 1000px) {
+  .room-card { grid-template-columns: 240px 1fr; }
+  .room-card__price { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--border); flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sp-3); }
+  .room-card__price button { width: auto; margin: 0; }
+}
+@media (max-width: 640px) { .room-card { grid-template-columns: 1fr; } .room-card__photo img { min-height: 0; aspect-ratio: 16 / 9; } .room-specs { grid-template-columns: 1fr; } }
+
+/* 写真を大きく見る */
+.viewer { position: fixed; inset: 0; z-index: 100; background: rgb(6 8 12 / 92%); display: grid; place-items: center; padding: var(--sp-6); }
+.viewer img { max-width: min(1200px, 100%); max-height: 85vh; object-fit: contain; border-radius: var(--radius); }
+.viewer button { position: absolute; background: rgb(255 255 255 / 12%); border: 1px solid rgb(255 255 255 / 25%); color: #fff; width: 48px; height: 48px; padding: 0; border-radius: 999px; }
+.viewer button:hover:not(:disabled) { background: rgb(255 255 255 / 22%); border-color: rgb(255 255 255 / 45%); }
+.viewer__nav--prev { left: var(--sp-4); top: 50%; }
+.viewer__nav--next { right: var(--sp-4); top: 50%; }
+.viewer__close { top: var(--sp-4); right: var(--sp-4); font-size: 24px; }
+.viewer__count { position: absolute; bottom: var(--sp-4); color: #fff; font-size: var(--fs-sm); }
+
+/* ---------- 予約（入力 → 確認 → 完了） ---------- */
+.page--book { padding-top: var(--sp-5); }
+.steps { list-style: none; display: flex; gap: var(--sp-2); padding: 0; margin: 0 0 var(--sp-5); }
+.steps__item { flex: 1; display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); color: var(--text-3); padding-bottom: var(--sp-2); border-bottom: 3px solid var(--border); }
+.steps__item--current { color: var(--text); font-weight: 700; border-color: var(--brand); }
+.steps__item--done { color: var(--ok); border-color: var(--ok); }
+.steps__dot { width: 26px; height: 26px; border-radius: 999px; display: grid; place-items: center; font-size: var(--fs-xs); font-weight: 700; border: 1.5px solid currentColor; flex: none; }
+.steps__item--current .steps__dot { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+@media (max-width: 560px) { .steps__label { font-size: var(--fs-xs); } }
+.book-layout { display: grid; grid-template-columns: 1fr 340px; gap: var(--sp-5); align-items: start; }
+@media (max-width: 900px) { .book-layout { grid-template-columns: 1fr; } .summary { order: -1; } }
+.book-title { font-size: var(--fs-xl); margin: 0 0 var(--sp-2); }
+.book-actions { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); flex-wrap: wrap; margin-top: var(--sp-2); }
+.summary { padding: 0; overflow: hidden; position: sticky; top: 80px; }
+@media (max-width: 900px) { .summary { position: static; } }
+.summary__photo { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.summary__body { padding: var(--sp-4) var(--sp-5) var(--sp-5); display: grid; gap: var(--sp-2); }
+.summary__body > strong { font-family: var(--font-serif); font-size: var(--fs-lg); }
+.summary__total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--border); padding-top: var(--sp-3); margin-top: var(--sp-2); }
+.summary__policy { display: flex; align-items: center; gap: 6px; color: var(--ok); font-size: var(--fs-sm); margin: 0; }
+.confirm-list { padding: var(--sp-3) 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: var(--fs-md); }
+.sale-badge { margin-left: var(--sp-2); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, transparent); background: color-mix(in srgb, var(--danger) 7%, var(--surface)); }
+.done { text-align: center; justify-items: center; }
+.done__icon { width: 64px; height: 64px; border-radius: 999px; display: grid; place-items: center; background: color-mix(in srgb, var(--ok) 12%, var(--surface)); color: var(--ok); }
+.done__code { display: grid; gap: var(--sp-1); background: var(--surface-2); border: 1px dashed var(--border-strong); border-radius: var(--radius); padding: var(--sp-4) var(--sp-6); }
+.done__code strong { font-size: var(--fs-2xl); letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+.done .book-actions { justify-content: center; }
+
+/* ---------- タイムセール ---------- */
+.sale-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--sp-4); }
+.sale-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; display: grid; }
+.sale-card--soldout { opacity: .7; }
+.sale-card__photo { position: relative; }
+.sale-card__photo img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.sale-card__state { position: absolute; top: var(--sp-3); left: var(--sp-3); background: rgb(0 0 0 / 65%); color: #fff; font-size: var(--fs-xs); font-weight: 700; padding: 4px 12px; border-radius: 999px; }
+.sale-card__state.is-live { background: var(--danger); color: var(--danger-ink); }
+.sale-card__body { padding: var(--sp-4) var(--sp-5) var(--sp-5); display: grid; gap: var(--sp-2); }
+.sale-card__title { font-size: var(--fs-lg); margin: 0; }
+.sale-card__body p { margin: 0; }
+.sale-card__price { display: flex; align-items: baseline; gap: var(--sp-2); }
+.sale-card__price .price { color: var(--danger); font-size: var(--fs-2xl); }
+.gauge { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+.gauge__bar { height: 100%; background: linear-gradient(90deg, var(--gold), var(--danger)); border-radius: 999px; transition: width .4s; }
+.gauge__text { display: flex; justify-content: space-between; font-size: var(--fs-sm); }
+.countdown { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--text-2); }
+.countdown strong { font-variant-numeric: tabular-nums; font-size: var(--fs-lg); color: var(--text); }
+
+/* ---------- 予約の確認 ---------- */
+.reservation { display: grid; grid-template-columns: 240px 1fr; padding: 0; overflow: hidden; margin-top: var(--sp-4); }
+.reservation__photo { width: 100%; height: 100%; object-fit: cover; }
+.reservation__body { padding: var(--sp-5); display: grid; gap: var(--sp-3); }
+.reservation__head { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+.reservation__code { font-size: var(--fs-xl); letter-spacing: .1em; }
+@media (max-width: 640px) { .reservation { grid-template-columns: 1fr; } .reservation__photo { aspect-ratio: 16 / 9; } }
+
+/* ---------- タイムセール（催し）：全ページ上の帯・印・お部屋のセール枠・セールのページの見出し ---------- */
+.sale-top { background: var(--danger); color: var(--danger-ink); }
+.sale-top--during { background: linear-gradient(90deg, var(--danger), color-mix(in srgb, var(--danger) 80%, var(--gold))); }
+.sale-top--after { background: var(--brand); color: var(--brand-ink); }
+.sale-top__inner { display: flex; align-items: center; gap: var(--sp-3) var(--sp-4); flex-wrap: wrap; min-height: 56px; padding-top: var(--sp-3); padding-bottom: var(--sp-3); }
+.sale-top__icon { flex: none; }
+.sale-top__text { display: grid; flex: 1; min-width: 220px; margin: 0; line-height: 1.4; }
+.sale-top__text strong { font-size: var(--fs-xl); letter-spacing: .02em; }
+.sale-top__text span { font-size: var(--fs-sm); }
+.sale-top__btn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 var(--sp-5); border-radius: 999px; text-decoration: none; font-weight: 700; font-size: var(--fs-md);
+  background: var(--surface); color: var(--danger); border: 2px solid var(--surface); }
+.sale-top--after .sale-top__btn { color: var(--brand); }
+.sale-top__btn:hover { background: transparent; color: inherit; }
+@media (max-width: 640px) {
+  .sale-top__text strong { font-size: var(--fs-lg); }
+  .sale-top__btn { width: 100%; justify-content: center; }
+}
+
+.sale-flag { margin-left: var(--sp-2); font-weight: 700; }
+.sale-flag--live { background: var(--danger); color: var(--danger-ink); border-color: var(--danger); }
+.sale-flag--soon { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); background: color-mix(in srgb, var(--danger) 7%, var(--surface)); }
+.sale-flag--ended { margin-left: 0; }
+
+.room-deal { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3) var(--sp-4); flex-wrap: wrap; margin-top: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4); border: 1px solid color-mix(in srgb, var(--danger) 40%, var(--border)); border-radius: var(--radius);
+  background: color-mix(in srgb, var(--danger) 5%, var(--surface)); }
+.room-deal__info { display: grid; gap: 2px; min-width: 200px; flex: 1; }
+.room-deal__head { display: inline-flex; align-items: center; gap: 4px; color: var(--danger); font-size: var(--fs-xs); font-weight: 700; }
+.room-deal__head .sale-flag { margin-left: var(--sp-1); }
+.room-deal__info span.muted { font-size: var(--fs-sm); }
+.room-deal__buy { display: flex; align-items: center; gap: var(--sp-3); }
+.room-deal__buy .price { color: var(--danger); font-size: var(--fs-xl); }
+button.room-deal__btn { background: var(--danger); border-color: var(--danger); color: var(--danger-ink); }
+button.room-deal__btn:where(:hover:not(:disabled)) { background: color-mix(in srgb, var(--danger) 85%, var(--text)); border-color: color-mix(in srgb, var(--danger) 85%, var(--text)); }
+
+.sale-hero { margin-bottom: var(--sp-5); padding: var(--sp-6); border-radius: var(--radius-lg); background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--border)); border-top: 6px solid var(--danger); display: grid; gap: var(--sp-3); }
+.sale-hero--after { border-top-color: var(--text-3); }
+.sale-hero__eyebrow { margin: 0; font-size: var(--fs-xs); letter-spacing: .2em; color: var(--danger); font-weight: 700; }
+.sale-hero--after .sale-hero__eyebrow { color: var(--text-3); }
+.sale-hero__title { margin: 0; }
+.sale-hero__period { display: flex; align-items: baseline; gap: var(--sp-2) var(--sp-3); flex-wrap: wrap; margin: 0; }
+.sale-hero__period > span:first-child { font-size: var(--fs-sm); color: var(--text-3); }
+.sale-hero__period strong { font-size: var(--fs-2xl); font-variant-numeric: tabular-nums; }
+.sale-hero__tz { font-size: var(--fs-sm); color: var(--text-3); }
+.sale-hero__state { display: flex; align-items: center; gap: var(--sp-3) var(--sp-4); flex-wrap: wrap; }
+.sale-hero__state .sale-flag { margin-left: 0; height: 28px; font-size: var(--fs-sm); padding: 0 14px; }
+.sale-hero__state p { margin: 0; }
+.sale-hero__note { margin: 0; font-size: var(--fs-sm); }
+.sale-section { margin-top: var(--sp-5); }

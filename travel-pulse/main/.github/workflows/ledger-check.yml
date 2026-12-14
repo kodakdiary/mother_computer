@@ -1,0 +1,219 @@
+name: ledger-check
+
+# 課題台帳（運営専用）の一覧・把握表・早見表がそろっているか、台帳に書いたファイルの場所が実在するかを見る。
+# コードを動かしたのに台帳が古い（障害の場所を運営が見失う）を止める。AWS には触らない
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ledger:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash ops/test/ledger-check.sh
+      - run: bash ops/test/register-check.sh
+      - run: bash ops/test/aws-utf8-check.sh
+      - run: bash ops/test/register-check-test.sh
+      - run: bash ops/test/ledger-check-test.sh
+      # 初期化の道具（ops/reset.sh）を偽物の AWS で15通り（成功・途中の失敗・やり直し・前の版の DB）。AWS には触らない
+      - run: bash ops/test/reset-test.sh
+      # タイムセールの期間をずらす道具（ops/sale-window.sh。大会後の判定用）を偽物の AWS で
+      - run: bash ops/test/sale-window-test.sh
+      # 採点の予行の道具（ops/score.sh）の「始める条件」と二重採点の防止を9通り
+      - run: bash ops/test/score-test.sh
+      # 事業者ユーザーの道具（ops/partner.sh）を9通り（本部ユーザーへの誤追加・途中失敗の後のやり直しを含む）
+      - run: bash ops/test/partner-test.sh
+      # 入口のパスワード（edge_auth。docs/edge-auth.md）：CloudFront Functions の判定を偽物の KVS で、登録の道具（ops/edge-pass.sh）を偽物の AWS で
+      - run: node ops/test/edge-auth-test.mjs
+      - run: bash ops/test/edge-pass-test.sh
+      # 運営の見張りの記録の古さ・判定のときのセールの期間の上書き（ops/watch-status.sh。docs/watch.md）を偽物の AWS で
+      - run: bash ops/test/watch-status-test.sh
+      # 参加者の AWS ログイン（SSO）の道具（ops/sso.sh。docs/sso-runbook.md）を偽物の AWS で：試しは変えない・何度流しても同じ・運営アカウントや master に割り当てない・FAILED を成功と言わない
+      - run: bash ops/test/sso-test.sh
+      # 大会の後の確かめ（ops/audit-cross-access.sh。読むだけ）を偽物の CloudTrail で：参加者の入り口でない道を NG・ページを最後までたどる・読めなければ 3（0 にしない）・読む呼び出しのほかは呼ばない
+      - run: bash ops/test/audit-cross-access-test.sh
+      # 大会の後のインフラの変更の年表（ops/infra-timeline.sh。読むだけ）を偽物の CloudTrail・Config で：区分（参加者・運営・要確認）・変更前→後・読めなければ 3・読む呼び出しのほかは呼ばない
+      - run: bash ops/test/infra-timeline-test.sh
+      # インフラの写し（ops/infra-snapshot.sh。読むだけ）と比べを偽物の AWS で：決めた欄だけ取る・版／アラーム／保存期間／むだの違い・読めなければ 3
+      - run: bash ops/test/infra-snapshot-test.sh
+      # 参加者リポジトリへの他チームの書き込みの見張り（ops/github-push-audit.sh。読むだけ）を偽物の gh・aws で：チーム内・運営・bot は OK、他チーム・名簿に無い人は NG、名簿が無い・API が読めない → 3（OK にしない）、知らせは新しい分だけ
+      - run: bash ops/test/github-push-audit-test.sh
+      # 競技時間の境界・SSO 許可セットの形・CI/CD が共通設定を参照することを検査する。
+      - run: bash ops/test/freeze-test.sh
+      # 締め切り後のアプリのログインの凍結を戻す・見る・手で止める道具（ops/app-logins.sh。docs/watch.md 13.）を偽物の AWS で
+      - run: bash ops/test/app-logins-test.sh
+      # 採点の審査用ログイン（judge-*）を作る道具（ops/judge-logins.sh。docs/watch.md 13.）を偽物の AWS・curl で：役割・パスワードを変えない・参加者に触らない
+      - run: bash ops/test/judge-logins-test.sh
+      # まとめて見る道具（ops/teams.sh）を偽物の terraform・aws で。環境とアカウントの対応表（ops/envs.conf）で
+      # 別のアカウントを調べて「0件＝消えた」と誤らないこと・古い計画を反映しないことを含む
+      - run: bash ops/test/teams-test.sh
+      - run: bash ops/test/watch-keys-test.sh
+      # チーム別アカウント案（docs/plan-accounts.md）：採点の負荷試験の入口の読み方・新しいアカウントの点検・参加者の権限の確認
+      - run: bash ops/test/run-load-test.sh
+      - run: bash ops/test/acct-check-test.sh
+      - run: bash ops/test/participant-check-test.sh
+      # 参加者のコードを運営が手で入れて戻す道具（ops/participant-deploy.sh。docs/participant-deploy.md）と、計画の中身の検査（ops/lib/check-deploy-plan.cjs）。
+      # 偽物の aws・terraform・docker・npm で。AWS・Docker には触らない
+      - run: bash ops/test/participant-deploy-test.sh
+      - run: python3 ops/test/test-participant-direct-workflow.py
+      # infra/shared が ops/envs.conf の重複・書き間違いを計画の時点で止めるか（運営の道具と同じ表の検査）。プロバイダなしの plan で AWS には触らない
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+      - run: bash ops/test/envs-conf-tf-test.sh
+      # 課題の仕掛け（infra/modules/app-env/faults.tf）を全部 on・一部 on で組み立てる（偽物の AWS＝mock_provider。AWS には触らない）。
+      # CI の plan は既定（off）でしか動かないので、on のときの組み立ての誤りはここで止める
+      - run: terraform init -backend=false -input=false && terraform test
+        working-directory: infra/modules/app-env
+      # 見張りの通知を Teams へ中継する Lambda（infra/shared/watch-teams.tf）と運営の部屋への一覧表（watch-digest.tf）：既定 off で何も作らない・on の形と権限（偽物の AWS。AWS には触らない）
+      - run: terraform init -backend=false -input=false && terraform test
+        working-directory: infra/shared
+      # 変更の記録（AWS Config。infra/modules/audit-log）：team1〜6 だけ・ENI のほかの全資源・配送先は Config だけが書ける（偽物の AWS）
+      - run: terraform init -backend=false -input=false && terraform test
+        working-directory: infra/modules/audit-log
+      # 大会用の負荷配信の試作（ops/contest/README.md）：偽物の API で、再送・照合で二重に数えない・停止・再開・緊急停止・メンテ・確認用の区別。AWS には触らない
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node --test ops/contest/contest.test.ts ops/contest/inventory.test.ts
+      # 運営の見張り（ops/watch。docs/watch.md）：判断（閾値→症状・苦情・通知・1回だけの連絡・お客様がいなければ何もしない）と
+      # 1回分の流れを偽物の AWS・DB・画面で。型検査も。ブラウザ・DB が要る試験はここでは飛ぶ（DB は participant-app ジョブで流す）
+      - run: npm ci --prefix ops/watch
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      - run: npm run --prefix ops/watch typecheck
+      - run: node --test ops/watch/test/*.test.ts
+      # タイムセールの画面の仕込み（docs/contest-register.md の sale-button）：配るアプリのセールのページは開始前に予約できる・ホテル詳細は状態を見ずに出す、
+      # 答え（docs/exercises/time-sale/answer.md）の直し方を当てた版は開催中だけ予約できる。Vite の SSR で部品を HTML にする（ブラウザ・DB は使わない）
+      - run: npm ci --prefix app/web
+      - run: node --test ops/test/sale-page.test.ts
+      # 管理画面のトークンの自動の取り直し（app/web/src/api.ts。docs/watch.md 13.）を偽物の Cognito で：期限の前・401 で取り直す・断られたらログイン画面へ
+      - run: node --test ops/test/web-refresh.test.ts
+      # 掲載施設向け画面の確認（ops/partner-check.mjs）を偽物の API・aws で10通り：他社は 404 だけを合格にする・施設の予約一覧の形と他社分の混入・全施設まとめての一覧は 200 なら注意だけ／他社分が混ざれば NG・入口とユーザープールの環境違い
+      - run: node ops/test/partner-check-test.mjs
+      # 課題の仕掛けの中継（infra/modules/app-env/files/relay.js）を手元の TCP で：遅れ・順番・閉じ方・TLS の申し出を断る・起動の失敗。AWS には触らない
+      - run: node ops/test/faults-relay-test.mjs
+      # 見張りの通知を Teams へ中継する Lambda（infra/shared/files/teams-relay.mjs。docs/watch.md 14.）を偽物の SSM・fetch で：カードの形・2xx 以外は例外・URL が無ければ例外・URL がログに出ない。AWS・ネットワークなし
+      - run: node --test ops/test/teams-relay-test.mjs
+      # 開始・終了の合図（infra/shared/files/contest-signals.mjs。docs/contest-signals.md）を偽物の AWS・webhook で（予行は一般へ送らない・二重に出さない・URL がログに出ない）
+      - run: node --test ops/test/contest-signals-test.mjs
+      - run: bash ops/test/contest-signals-cli-test.sh
+      # 運営の部屋への一覧表（infra/shared/files/watch-digest.mjs。docs/watch.md 14.）を偽物の S3・SSM・webhook で：表の中身・変化の行・team6 を入れない・記録が古いと ?・URL が出ない。手で呼ぶ入口（ops/watch-digest.sh）は偽物の aws で
+      - run: node --test ops/test/watch-digest-test.mjs
+      - run: bash ops/test/watch-digest-cli-test.sh
+      # 型検査（API の TypeScript を使うので、先に app/api の依存を入れる）
+      - run: npm ci --prefix app/api
+      - run: npm run --prefix ops/contest typecheck
+      # 運営の判定（ops/judge。docs/contest-catalog.md の E.）の型検査。動かす試験は participant-app ジョブ（DB が要る）
+      - run: npm run --prefix ops/judge typecheck
+      # 判定の共通の部品のうち DB の要らないもの（後片付けの失敗を残す・同じチームの判定を重ねない鍵）
+      - run: node --test ops/test/judge-lib.test.ts
+      # 判定の後片付け（その回が変える直前の値へ戻す・戻せなければ同じものを触る後の判定だけ止める＝X9）・biz-10 の自分の分だけを見る判定（X10）・判定の施設を負荷から除く（X8）。偽物の API で
+      - run: node --test ops/test/judge-restore.test.ts
+      # まとめての採点（ops/score-all.sh）：偽物の負荷配信・判定・証拠の道具で、始める条件（夜の時間帯の後）・締め・証拠・判定の流し直し・続きから・確定の印。型検査も
+      - run: npm run --prefix ops/score typecheck
+      - run: node --test ops/test/score-all.test.ts ops/test/official-sales.test.ts ops/test/aws-snapshot.test.ts ops/test/sales-result.test.ts
+      # 採点の設定（ops/score/score-all.json）の売上の列・配点が null（要決定）のまま大会に入らないように、残りを注意（warning）で出す。
+      # 値は人が決める（AI が埋めない）ので CI は赤にしない。大会の前の点検は ops/contest-status.sh が NG にする
+      - run: node ops/score/check-config.ts --warn
+      # 大会の状態を見る道具（ops/contest-status.sh。読むだけ）と障害の決めた値の確かめ（ops/faults-check.sh）を偽物の証拠・teams.sh で
+      - run: bash ops/test/contest-status-test.sh
+      # 状態の速い表示が読む見張りの最新の記録（ops/score/evidence.sh watch-snapshot）と採点の道具のログインの確かめ（login）を偽物の AWS で
+      - run: bash ops/test/watch-snapshot-test.sh
+      # 口コミの見本（app/api/src/data/reviews.json）・答え（ops/contest-data/review-key.tsv）・説明（docs/review-set.md）が、作る道具の出力と一致するか
+      - run: node ops/contest-data/gen-reviews.mjs --check
+      # 参加者に配るコードの切り出し（ops/participant。docs/participant-code.md）：偽物の入力で漏れがあれば止まる・無ければ通る、
+      # と本物の HEAD を切り出して漏れの検査に合格するか（app/ に運営向けのコメントを足したら置き換え表を直す）。
+      # TypeScript（上で入れた app/api の依存）でコメント以外を変えていないことを確かめる。切り出したものは push しない
+      - run: bash ops/test/participant-export-test.sh
+
+  # 参加者に配るコードを切り出し、そのフォルダで参加者用 test.yml（ops/participant/template/.github/workflows/test.yml）と
+  # 同じ確認を流し、切り出したものが参加者のリポジトリでテストを通ることを確かめる。
+  # service コンテナの版・値は test.yml と同じにする（participant-export-test.sh が image の行の一致を見る）。
+  # AWS の認証・secrets は使わない。切り出したものは push しない
+  participant-app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      LOCAL_DB_PASSWORD: ci-only-not-a-secret
+      ADMIN_DEV_TOKEN: ci-only-admin-token-0000
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: travelpulse
+          POSTGRES_USER: travelpulse
+          POSTGRES_PASSWORD: ci-only-not-a-secret
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U travelpulse -d travelpulse"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+      redis:
+        image: valkey/valkey:8-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "valkey-cli ping"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+      sqs:
+        image: softwaremill/elasticmq-native:1.6.12
+        ports: ["9324:9324"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --prefix app/api
+      - run: bash ops/participant/export.sh "$RUNNER_TEMP/participant"
+      # ここから下は参加者用 test.yml の api・web のジョブと同じ手順（切り出したフォルダの中で）
+      - working-directory: ${{ runner.temp }}/participant/app/api
+        run: |
+          npm ci
+          npm run typecheck
+          printf 'LOCAL_DB_PASSWORD=%s\nADMIN_DEV_TOKEN=%s\n' "$LOCAL_DB_PASSWORD" "$ADMIN_DEV_TOKEN" > ../.env
+          for i in $(seq 1 30); do curl -fsS 'http://127.0.0.1:9324/?Action=ListQueues' > /dev/null && break; sleep 2; done
+          npm test
+      # 配る試験が時刻で落ちないか（運営専用の確かめ。参加者の test.yml には入れない）：日本時間 0:00〜8:59 は、DB（UTC）の日付が日本時間の前の日になる。
+      # 同じ状態を、DB の接続の時刻帯を「日本時間と日付が違う時刻帯」にして作り、配る試験をもう一度流す（biz-11 の仕込みで、夜だけ赤くなる試験＝手がかりを配らない）。
+      # 20時前は UTC−12（日本時間の前の日）、20時以降は UTC+14（次の日）。node-pg は PGOPTIONS を接続の設定として送る
+      - working-directory: ${{ runner.temp }}/participant/app/api
+        run: |
+          h=$(TZ=Asia/Tokyo date +%-H); if [ "$h" -lt 20 ]; then tz=Etc/GMT+12; else tz=Etc/GMT-14; fi
+          echo "DB の時刻帯 $tz（日本時間 ${h}時台）"
+          PGOPTIONS="-c TimeZone=$tz" npm test
+      - working-directory: ${{ runner.temp }}/participant/app/web
+        run: |
+          npm ci
+          npm run build
+      # 依存を入れ・ビルドした後も、コミットした中身に変わりが無く、漏れの検査に合格したまま（node_modules・dist・.env は無視される）
+      - run: bash ops/participant/check.sh "$RUNNER_TEMP/participant"
+      # タイムセールの仕込み（運営専用の試験。配るコードには入れない。docs/contest-register.md の sale-button・sale-clock）：
+      # 同じ DB で、UTC の API だと表示の状態が9時間遅れる・予約の API は期間を見ない（室数の上限は守る）・期間をずらす道具の DB の処理
+      - env:
+          TZ: UTC
+        run: |
+          printf 'LOCAL_DB_PASSWORD=%s\nADMIN_DEV_TOKEN=%s\n' "$LOCAL_DB_PASSWORD" "$ADMIN_DEV_TOKEN" > app/.env
+          node --env-file=app/.env --test --test-concurrency=1 ops/test/time-sale.test.ts
+      # 運営の見張りの DB の読み方（ops/watch/src/aws.ts）を同じ DB で：集計の遅れ・セールの期間（列が timestamptz に直された版でも）。
+      # 表があるのはアプリのテストが作る travelpulse_test（helpers.ts の setup が migration・seed する。上の time-sale.test.ts の後なので残っている）
+      - run: npm ci --prefix ops/watch
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      - env:
+          TZ: UTC
+          WATCH_DB_TEST: "1"
+          DB_HOST: 127.0.0.1
+          DB_PORT: "5432"
+          DB_NAME: travelpulse_test
+          DB_USER: travelpulse
+          DB_PASSWORD: ci-only-not-a-secret
+        run: node --test --test-concurrency=1 ops/watch/test/db.test.ts
+      # 組2の判定（ops/judge/checks/biz-04・05・08・10・11・13。運営専用・配らない）を同じ DB で：配ったまま＝FAIL・正解＝PASS・
+      # 隠すだけ＝FAIL・全部の正解を重ねる＝PASS。DB（travelpulse_test）を作り直すので、その DB を読む見張りの試験の後に置く
+      - run: node --env-file=app/.env --test --test-concurrency=1 ops/test/judge-g2.test.ts
+      # 運営の見張りのコードは配らない（切り出したものに ops/ が無い・名前も出ない）
+      - run: test ! -e "$RUNNER_TEMP/participant/ops" && ! grep -rqiE 'ops-watch|travel-pulse-watch' --exclude-dir=node_modules --exclude-dir=.git "$RUNNER_TEMP/participant"

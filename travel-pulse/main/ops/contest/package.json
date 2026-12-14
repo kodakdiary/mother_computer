@@ -1,0 +1,10 @@
+{
+  "name": "travel-pulse-contest-runner",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "node --test contest.test.ts",
+    "typecheck": "node ../../app/api/node_modules/typescript/bin/tsc -p ."
+  }
+}

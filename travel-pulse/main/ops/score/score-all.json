@@ -1,0 +1,60 @@
+{
+  "_説明": "まとめての採点（ops/score-all.sh）の設定。始める時刻と負荷配信の夜の時間帯は ops/contest/schedule.json（1か所）。運営専用。大会の前に人が決めて書く（要決定の値は null のまま＝表は出すが合計は出さない）。説明は docs/scoring-runbook.md",
+  "_採点対象": "ops/contest/schedule.json の teamRoster に従う。競技順位・受賞資格と相対評価の母集団は rankingEligible の組に限る。",
+  "delivery": {
+    "_説明": "中央配信の S3 固定台帳を取り込み、同じ config・demands と承認済み索引で照合する。Team06 の予行は別の設定・保存先を使う",
+    "source": "aws-snapshot",
+    "config": "ops/.out/contest/contest.json",
+    "demands": "ops/.out/contest/demands.jsonl",
+    "officialDemands": "ops/.out/contest/demands-manifest.json",
+    "catalog": "ops/.out/contest/sales-catalog.json",
+    "factor": "ops/.out/contest/sales-factor.json",
+    "closeTimeoutMin": 30
+  },
+  "judges": ["biz-01", "biz-02", "biz-03", "biz-04", "biz-05", "biz-06", "biz-07", "biz-08", "biz-09", "biz-10", "biz-11", "biz-12", "biz-13", "biz-14", "p2-dup", "p2-mix"],
+  "retry": { "max": 2, "waitMin": 10 },
+  "timeouts": { "_説明": "AWS を読む待ち時間（秒）。loginSec＝ログインの確かめ（evidence.sh login。1チームで aws を3回）・evidenceSec＝証拠1つの読み取り。12/11 の予行で重い PC は aws 1回の起動に 24〜65 秒・login に 5分49秒かかり、前の 120 秒では時間切れを「ログインしていない」と誤って止まった。時間切れは「時間切れ」と出て --resume で続きから（docs/scoring-runbook.md）", "loginSec": 900, "evidenceSec": 1800 },
+  "aggregation": { "_説明": "判定の前に、集計（worker）の未処理の数が落ち着くまで待つ（stableSec 変わらない・最大 maxWaitMin 分）。0 でないまま変わらないときは処理のキュー（tp-<環境>-events）の数を読み、空なら落ち着いた（残りは DLQ など）、残っていれば「集計が止まっている」として集計を読む判定（biz-06・10・11・12）を判定不能（GPT ⑯）", "stableSec": 120, "maxWaitMin": 15 },
+  "sale": {
+    "_説明": "タイムセールの決まった期間（見張りの watch.sale_start・sale_end の既定と同じ。ops/test/score-all.test.ts が突き合わせる）。採点はこの期間の判定だけを使う。予行（ops/watch-status.sh sale の既定）は使わない。判定し直し（--rejudge）はこの期間の判定が判定不能のときだけ（GPT ⑭）",
+    "start": "2026-12-16T21:00:00+09:00",
+    "end": "2026-12-18T00:00:00+09:00"
+  },
+  "scoring": {
+    "_説明": "要決定（AGENTS.md 1章・docs/contest-overview.md 4-2.）。null の間は合計を出さない（ops/contest-status.sh が要決定として出す）。重みの \"reference\" は参考（表に出すが点にしない）。合計＝合否の項目は weight×（合格なら1）、数の項目は weight×数（減点は負の weight）。P3（logs・pii）は −weight×減点（p3 の決まり）",
+    "salesColumns": ["salesOnTime", "salesHidden"],
+    "salesMode": "fixed-slots",
+    "salesMax": 40,
+    "_salesMode説明": "4夜の通常売上と第3・4夜のセール売上を6枠に分け、各枠の固定した理論最大売上の115%を満点基準とする。正式台帳・カタログ・係数の固定を要する。weights.sales の旧係数は正式採点で使用しない。",
+    "_salesColumnsの決定": "12/11 藤原さんの決定（docs/decisions-log.md）",
+    "_weightsの決定": "売上は6枠で名目40点、最大800/23点。タイムセール機能は20点。他の配点は既存設定のまま。正式確定は運営承認と固定証跡が必要。",
+    "_wasteの説明": "12/12：waste のますの値は今の残りの数（evidence.sh waste）。表には「消した早さ」の順位（3つとも消した時刻が早いほど上位・同じ5分の枠は同順位・残っていれば最後・時刻が分からなければ判定不能。見張りの waste.json＝docs/watch.md 15.）を出す。weights.waste を数にすると weight×残りの数が合計に入る（順位を点にするなら決まりを足す。小鷹さん）",
+    "weights": {
+      "sales": null,
+      "sale-verdict": 20,
+      "biz": 2,
+      "p2": 5,
+      "logs": "reference",
+      "pii": 5,
+      "waste": "reference",
+      "alarms": "reference"
+    },
+    "p3": {
+      "_説明": "P3 の点の決まり（GPT ⑭・12/11 藤原さんの決定）。ログの量と個人情報は表に部門の順位（少ないほど上位・同じ値は同順位・判定不能は順位なし）と数を出す。点にどう使うか（weights.logs・weights.pii）は小鷹さん。採点する時間の範囲は ops/watch/src/schedule.ts の CONTEST_TIME.p3（12/14 09:00〜12/18 00:00。最後の負荷配信は入れない）。範囲の時間がそろわないチームは判定不能（0 にしない）",
+      "pii": {
+        "_説明": "ログの個人情報の行の数で減点。perLine（1行ごと）か brackets（[{\"atLeast\":行,\"deduct\":点}]）のどちらか、と上限 cap。12/11 決定：1行でもあれば −1。行の数はサブ順位として表に出す（種類ごとの内訳も）",
+        "perLine": null,
+        "brackets": [{ "atLeast": 1, "deduct": 1 }],
+        "cap": 1
+      },
+      "logs": {
+        "_説明": "ログの量は順位（少ないほど上位）とバイト数を表に出す。点にするかは小鷹さん（今は weights.logs が \"reference\"＝点にしない）。消すほど得の手当て（表示だけ）：範囲の合計が基準×lowFlagRatio（既定 0.1）未満のチームに「ログを止めた疑い」の印。基準は baselineBytes（見本のアプリを同じ負荷で流した量）、null なら全チームの中央値。重みを数にしたときだけ使う減点：範囲の合計が予算（budgetBytes か baselineBytes×baselineMultiple〔推奨 3〕）を超えたら deduct",
+        "lowFlagRatio": 0.1,
+        "budgetBytes": null,
+        "baselineBytes": null,
+        "baselineMultiple": null,
+        "deduct": null
+      }
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "_説明": "正式4夜は12/15〜18の各00:00〜03:00 JST。予行は12/14の同じ時刻に別の実行ID・台帳で行う。全初期化は予行後の1回限り。第1〜3夜は配信中に参加者操作を止め、第4夜の開始から再開しない。参加5組の正式確定は参考組の障害の影響範囲と固定証跡を照合して判断する。",
+  "deliveryWindowStatus": "confirmed",
+  "teamRoster": [
+    { "id": "team1", "executionEnabled": true, "rankingEligible": true },
+    { "id": "team2", "executionEnabled": true, "rankingEligible": true },
+    { "id": "team3", "executionEnabled": true, "rankingEligible": true },
+    { "id": "team4", "executionEnabled": true, "rankingEligible": true },
+    { "id": "team5", "executionEnabled": true, "rankingEligible": true },
+    { "id": "team6", "executionEnabled": true, "rankingEligible": false }
+  ],
+  "delivery": {
+    "source": "aws-snapshot"
+  },
+  "window": {
+    "from": "00:00",
+    "to": "03:00"
+  },
+  "nights": [
+    "2026-12-15",
+    "2026-12-16",
+    "2026-12-17",
+    "2026-12-18"
+  ],
+  "rehearsal": {
+    "enabled": true,
+    "date": "2026-12-14",
+    "window": {
+      "from": "00:00",
+      "to": "03:00"
+    },
+    "loadProfileSource": "first-production-night",
+    "scoringEnabled": true,
+    "officialResultEligible": false
+  },
+  "nightlyMaintenance": {
+    "enabled": true,
+    "startTime": "03:00",
+    "timezone": "Asia/Tokyo",
+    "dates": [
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18"
+    ],
+    "fullResetDate": "2026-12-14",
+    "rehearsalResetDeadline": "2026-12-14T08:30:00+09:00",
+    "preserveProductionData": true,
+    "maxConcurrentTeamResets": 3
+  },
+  "deployStart": "2026-12-13T20:02:36+09:00",
+  "participantStart": "2026-12-14T09:00:00+09:00",
+  "participantEnd": "2026-12-18T00:00:00+09:00",
+  "contestEnd": "2026-12-18T03:00:00+09:00",
+  "publicSaleStart": "2026-12-16T21:00:00+09:00",
+  "publicSaleEnd": "2026-12-18T00:00:00+09:00"
+}

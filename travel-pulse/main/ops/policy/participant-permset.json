@@ -1,0 +1,485 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowMonitoring",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:PutMetricAlarm",
+        "cloudwatch:DeleteAlarms",
+        "cloudwatch:PutDashboard",
+        "cloudwatch:DeleteDashboards",
+        "logs:PutRetentionPolicy",
+        "logs:PutMetricFilter",
+        "logs:DeleteMetricFilter",
+        "sns:CreateTopic",
+        "sns:Subscribe"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "ap-northeast-1"
+        }
+      }
+    },
+    {
+      "Sid": "AllowCleanupWaste",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:ReleaseAddress",
+        "ec2:DisassociateAddress",
+        "ec2:DetachVolume",
+        "ec2:DeleteVolume",
+        "ec2:DeleteSnapshot"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "ap-northeast-1"
+        }
+      }
+    },
+    {
+      "Sid": "AllowQueueOps",
+      "Effect": "Allow",
+      "Action": [
+        "sqs:PurgeQueue"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "ap-northeast-1"
+        }
+      }
+    },
+    {
+      "Sid": "DenyDeployAndImages",
+      "Effect": "Deny",
+      "Action": [
+        "ecs:RegisterTaskDefinition",
+        "ecs:DeregisterTaskDefinition",
+        "ecs:CreateService",
+        "ecs:DeleteService",
+        "ecs:RunTask",
+        "ecs:StartTask",
+        "ecr:PutImage",
+        "ecr:InitiateLayerUpload",
+        "ecr:UploadLayerPart",
+        "ecr:CompleteLayerUpload",
+        "ecr:BatchDeleteImage",
+        "ecr:CreateRepository",
+        "ecr:SetRepositoryPolicy",
+        "iam:PassRole"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyAppSizeAndCount",
+      "Effect": "Deny",
+      "Action": [
+        "ecs:UpdateService",
+        "ecs:UpdateCluster",
+        "ecs:PutClusterCapacityProviders",
+        "ecs:CreateTaskSet",
+        "ecs:UpdateTaskSet",
+        "ecs:DeleteTaskSet",
+        "ecs:UpdateServicePrimaryTaskSet",
+        "ecs:DeleteCluster",
+        "ecs:ExecuteCommand",
+        "application-autoscaling:RegisterScalableTarget",
+        "application-autoscaling:DeregisterScalableTarget",
+        "application-autoscaling:PutScalingPolicy",
+        "application-autoscaling:DeleteScalingPolicy",
+        "application-autoscaling:PutScheduledAction",
+        "application-autoscaling:DeleteScheduledAction"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyLoadBalancerChanges",
+      "Effect": "Deny",
+      "Action": [
+        "elasticloadbalancing:Create*",
+        "elasticloadbalancing:Delete*",
+        "elasticloadbalancing:Modify*",
+        "elasticloadbalancing:Set*",
+        "elasticloadbalancing:Add*",
+        "elasticloadbalancing:Remove*",
+        "elasticloadbalancing:Register*",
+        "elasticloadbalancing:Deregister*"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyNetworkChanges",
+      "Effect": "Deny",
+      "Action": [
+        "ec2:AuthorizeSecurityGroupIngress",
+        "ec2:AuthorizeSecurityGroupEgress",
+        "ec2:RevokeSecurityGroupIngress",
+        "ec2:RevokeSecurityGroupEgress",
+        "ec2:ModifySecurityGroupRules",
+        "ec2:CreateSecurityGroup",
+        "ec2:DeleteSecurityGroup",
+        "ec2:CreateRoute",
+        "ec2:ReplaceRoute",
+        "ec2:DeleteRoute",
+        "ec2:CreateVpcEndpoint",
+        "ec2:ModifyVpcEndpoint",
+        "ec2:DeleteVpcEndpoints"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyOperatorAlarms",
+      "Effect": "Deny",
+      "Action": [
+        "cloudwatch:PutMetricAlarm",
+        "cloudwatch:DeleteAlarms",
+        "cloudwatch:DisableAlarmActions",
+        "cloudwatch:SetAlarmState"
+      ],
+      "Resource": "arn:aws:cloudwatch:*:*:alarm:tp-*"
+    },
+    {
+      "Sid": "DenyEdgeChanges",
+      "Effect": "Deny",
+      "Action": [
+        "cloudfront:Create*",
+        "cloudfront:Update*",
+        "cloudfront:Delete*",
+        "cloudfront:Associate*",
+        "cloudfront:Disassociate*",
+        "cloudfront-keyvaluestore:PutKey",
+        "cloudfront-keyvaluestore:DeleteKey",
+        "cloudfront-keyvaluestore:UpdateKeys",
+        "wafv2:Update*",
+        "wafv2:Delete*",
+        "wafv2:Associate*",
+        "wafv2:Disassociate*"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyQueryHistory",
+      "Effect": "Deny",
+      "Action": [
+        "logs:DescribeQueries",
+        "logs:DescribeQueryDefinitions"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyEdgePasswordRead",
+      "Effect": "Deny",
+      "Action": [
+        "cloudfront-keyvaluestore:GetKey",
+        "cloudfront-keyvaluestore:ListKeys",
+        "cloudfront-keyvaluestore:DescribeKeyValueStore",
+        "cloudfront:DescribeKeyValueStore",
+        "cloudfront:ListDistributions",
+        "cloudfront:ListDistributionsByAnycastIpListId",
+        "cloudfront:ListDistributionsByConnectionMode",
+        "cloudfront:ListDistributionsByRealtimeLogConfig",
+        "cloudfront:ListDistributionsByWebACLId",
+        "elasticloadbalancing:DescribeRules"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyEdgeOriginMetadataRead",
+      "Effect": "Deny",
+      "Action": [
+        "cloudfront:GetDistribution",
+        "cloudfront:GetDistributionConfig",
+        "cloudfront:ListDistributionsByConnectionFunction",
+        "cloudfront:ListDistributionsByTrustStore"
+      ],
+      "Resource": [
+        "arn:aws:cloudfront::*:distribution/*",
+        "arn:aws:cloudfront::*:connection-function/*",
+        "arn:aws:cloudfront::*:trust-store/*"
+      ],
+      "Condition": {
+        "StringEqualsIfExists": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      }
+    },
+    {
+      "Sid": "DenyComputeAndDataStoreChanges",
+      "Effect": "Deny",
+      "Action": [
+        "ec2:RunInstances",
+        "ec2:StartInstances",
+        "rds:Create*",
+        "rds:Modify*",
+        "rds:Delete*",
+        "rds:Restore*",
+        "rds:Start*",
+        "rds:Stop*",
+        "rds:Reboot*",
+        "elasticache:Create*",
+        "elasticache:Modify*",
+        "elasticache:Delete*",
+        "elasticache:Reboot*"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyFaultSettings",
+      "Effect": "Deny",
+      "Action": [
+        "rds:ModifyDBParameterGroup",
+        "rds:ResetDBParameterGroup",
+        "rds:CreateDBParameterGroup",
+        "rds:CopyDBParameterGroup",
+        "rds:DeleteDBParameterGroup",
+        "elasticache:ModifyCacheParameterGroup",
+        "elasticache:ResetCacheParameterGroup",
+        "sqs:SetQueueAttributes"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyIamOrgAccountChanges",
+      "Effect": "Deny",
+      "Action": [
+        "iam:Create*",
+        "iam:Delete*",
+        "iam:Put*",
+        "iam:Attach*",
+        "iam:Detach*",
+        "iam:Update*",
+        "iam:Add*",
+        "iam:Remove*",
+        "iam:Upload*",
+        "iam:Set*",
+        "iam:Change*",
+        "iam:Enable*",
+        "iam:Deactivate*",
+        "iam:Tag*",
+        "iam:Untag*",
+        "iam:ResyncMFADevice",
+        "organizations:LeaveOrganization",
+        "organizations:Create*",
+        "organizations:Delete*",
+        "organizations:Update*",
+        "organizations:Attach*",
+        "organizations:Detach*",
+        "account:*"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyAppClientSecretRead",
+      "Effect": "Deny",
+      "Action": [
+        "cognito-idp:DescribeUserPoolClient"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyOpsStateBucket",
+      "Effect": "Deny",
+      "Action": "s3:*",
+      "Resource": [
+        "arn:aws:s3:::travel-pulse-tfstate-481116707014",
+        "arn:aws:s3:::travel-pulse-tfstate-481116707014/*"
+      ]
+    },
+    {
+      "Sid": "DenyOpsRegistry",
+      "Effect": "Deny",
+      "Action": "ecr:*",
+      "Resource": "arn:aws:ecr:*:481116707014:repository/*"
+    },
+    {
+      "Sid": "DenyOpsWatch",
+      "Effect": "Deny",
+      "Action": [
+        "scheduler:*",
+        "ecs:*",
+        "logs:*",
+        "s3:*",
+        "sns:*"
+      ],
+      "Resource": [
+        "arn:aws:scheduler:*:*:schedule/*/tp-*-ops-watch",
+        "arn:aws:scheduler:*:*:schedule-group/*",
+        "arn:aws:ecs:*:*:cluster/tp-*-ops-watch",
+        "arn:aws:ecs:*:*:task/tp-*-ops-watch/*",
+        "arn:aws:ecs:*:*:task-definition/tp-*-ops-watch:*",
+        "arn:aws:logs:*:*:log-group:/tp-*/ops-watch",
+        "arn:aws:logs:*:*:log-group:/tp-*/ops-watch:*",
+        "arn:aws:s3:::travel-pulse-watch-481116707014",
+        "arn:aws:s3:::travel-pulse-watch-481116707014/*",
+        "arn:aws:sns:*:481116707014:tp-ops-watch"
+      ]
+    },
+    {
+      "Sid": "DenyAssumeRoleOutsideOwnAccount",
+      "Effect": "Deny",
+      "Action": [
+        "sts:AssumeRole",
+        "sts:AssumeRoleWithWebIdentity",
+        "sts:AssumeRoleWithSAML"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": {
+          "aws:ResourceAccount": "${aws:PrincipalAccount}"
+        }
+      }
+    },
+    {
+      "Sid": "DenyAuditAndBudgetChanges",
+      "Effect": "Deny",
+      "Action": [
+        "cloudtrail:StopLogging",
+        "cloudtrail:DeleteTrail",
+        "cloudtrail:UpdateTrail",
+        "cloudtrail:PutEventSelectors",
+        "config:StopConfigurationRecorder",
+        "config:DeleteConfigurationRecorder",
+        "config:DeleteDeliveryChannel",
+        "config:PutConfigurationRecorder",
+        "config:PutDeliveryChannel",
+        "config:PutRetentionConfiguration",
+        "config:DeleteRetentionConfiguration",
+        "config:AssociateResourceTypes",
+        "config:DisassociateResourceTypes",
+        "cloudtrail:DeleteEventDataStore",
+        "cloudtrail:UpdateEventDataStore",
+        "cloudtrail:StopEventDataStoreIngestion",
+        "guardduty:DeleteDetector",
+        "guardduty:UpdateDetector",
+        "guardduty:DisassociateFromAdministratorAccount",
+        "budgets:ModifyBudget",
+        "budgets:UpdateBudgetAction",
+        "budgets:DeleteBudgetAction",
+        "aws-portal:Modify*"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyAuditLogStore",
+      "Effect": "Deny",
+      "Action": "s3:*",
+      "Resource": [
+        "arn:aws:s3:::tp-*-audit-*",
+        "arn:aws:s3:::tp-*-audit-*/*"
+      ]
+    },
+    {
+      "Sid": "DenyPurchasesAndCostlyServices",
+      "Effect": "Deny",
+      "Action": [
+        "ec2:PurchaseReservedInstancesOffering",
+        "ec2:PurchaseHostReservation",
+        "ec2:PurchaseScheduledInstances",
+        "ec2:AllocateHosts",
+        "rds:PurchaseReservedDBInstancesOffering",
+        "elasticache:PurchaseReservedCacheNodesOffering",
+        "savingsplans:CreateSavingsPlan",
+        "route53domains:RegisterDomain",
+        "route53domains:TransferDomain",
+        "shield:CreateSubscription",
+        "aws-marketplace:Subscribe",
+        "bedrock:*",
+        "sagemaker:*"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyOtherRegions",
+      "Effect": "Deny",
+      "NotAction": [
+        "iam:*",
+        "sts:*",
+        "organizations:*",
+        "account:*",
+        "cloudfront:*",
+        "route53:*",
+        "support:*",
+        "budgets:*",
+        "ce:*",
+        "health:*",
+        "trustedadvisor:*",
+        "waf:*",
+        "globalaccelerator:*",
+        "s3:ListAllMyBuckets"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": {
+          "aws:RequestedRegion": "ap-northeast-1"
+        }
+      }
+    },
+    {
+      "Sid": "DenyAllBeforeContestStart",
+      "Effect": "Deny",
+      "Action": "*",
+      "Resource": "*",
+      "Condition": {
+        "DateLessThan": {
+          "aws:CurrentTime": "2026-12-14T00:00:00Z"
+        }
+      }
+    },
+    {
+      "Sid": "DenyAllAfterContestEnd",
+      "Effect": "Deny",
+      "Action": "*",
+      "Resource": "*",
+      "Condition": {
+        "DateGreaterThanEquals": {
+          "aws:CurrentTime": "2026-12-17T15:00:00Z"
+        }
+      }
+    },
+    {
+      "Sid": "DenyAllDuringNight1",
+      "Effect": "Deny",
+      "Action": "*",
+      "Resource": "*",
+      "Condition": {
+        "DateGreaterThanEquals": {
+          "aws:CurrentTime": "2026-12-14T15:00:00Z"
+        },
+        "DateLessThan": {
+          "aws:CurrentTime": "2026-12-14T18:00:00Z"
+        }
+      }
+    },
+    {
+      "Sid": "DenyAllDuringNight2",
+      "Effect": "Deny",
+      "Action": "*",
+      "Resource": "*",
+      "Condition": {
+        "DateGreaterThanEquals": {
+          "aws:CurrentTime": "2026-12-15T15:00:00Z"
+        },
+        "DateLessThan": {
+          "aws:CurrentTime": "2026-12-15T18:00:00Z"
+        }
+      }
+    },
+    {
+      "Sid": "DenyAllDuringNight3",
+      "Effect": "Deny",
+      "Action": "*",
+      "Resource": "*",
+      "Condition": {
+        "DateGreaterThanEquals": {
+          "aws:CurrentTime": "2026-12-16T15:00:00Z"
+        },
+        "DateLessThan": {
+          "aws:CurrentTime": "2026-12-16T18:00:00Z"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+name: test
+
+# push・プルリクエストのたびに、API の型チェックとテスト、画面の型チェックとビルドを流す。
+# テストは本物の Postgres / Valkey（Redis 互換）/ ElasticMQ（SQS 互換）を、このジョブの中だけで立てて使う。
+# このワークフローは AWS に触らない（AWS の認証情報・秘密は使わない）
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # テスト専用の架空の値（このジョブの中の使い捨ての DB だけで使う。秘密ではない）
+    env:
+      LOCAL_DB_PASSWORD: ci-only-not-a-secret
+      ADMIN_DEV_TOKEN: ci-only-admin-token-0000
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: travelpulse
+          POSTGRES_USER: travelpulse
+          POSTGRES_PASSWORD: ci-only-not-a-secret
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U travelpulse -d travelpulse"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+      redis:
+        image: valkey/valkey:8-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "valkey-cli ping"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+      sqs:
+        # テストは自分でキューを作るので、設定ファイルは要らない
+        image: softwaremill/elasticmq-native:1.6.12
+        ports: ["9324:9324"]
+    defaults:
+      run:
+        working-directory: app/api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/api/package-lock.json
+      - run: npm ci
+      - name: 型チェック
+        run: npm run typecheck
+      # npm test は ../.env を読む（手元と同じ形）。値は上の env の架空の値
+      - name: テスト用の .env を作る
+        run: printf 'LOCAL_DB_PASSWORD=%s\nADMIN_DEV_TOKEN=%s\n' "$LOCAL_DB_PASSWORD" "$ADMIN_DEV_TOKEN" > ../.env
+      - name: ElasticMQ が応答するまで待つ
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS 'http://127.0.0.1:9324/?Action=ListQueues' > /dev/null && exit 0
+            sleep 2
+          done
+          echo "ElasticMQ が起動しない" >&2; exit 1
+      - name: テスト
+        run: npm test
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: app/web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/web/package-lock.json
+      - run: npm ci
+      # build の中で、写真の確認・HTTPS でしか使えない機能の確認・型チェック（tsc --noEmit）・ビルドを順に流す
+      - name: 型チェックとビルド
+        run: npm run build

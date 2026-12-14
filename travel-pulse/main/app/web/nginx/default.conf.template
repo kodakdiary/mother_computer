@@ -1,0 +1,26 @@
+# 画面（静的ファイル）を配信する。/api は API_UPSTREAM へ中継（AWS では ALB が先に振り分ける）
+server {
+  listen 8080;
+  server_tokens off;
+  root /usr/share/nginx/html;
+
+  # add_header は location で上書きされると継承されないため、各 location で読み込む
+
+  location /api/ {
+    proxy_pass ${API_UPSTREAM};
+    proxy_set_header Host $host;
+    # 利用者が送ってきた値は捨てて、実際の接続元で上書きする（偽装で回数制限をすり抜けさせない）
+    proxy_set_header X-Forwarded-For $remote_addr;
+  }
+  location /assets/ {
+    include /etc/nginx/snippets/security-headers.conf;
+    add_header Cache-Control "public, max-age=31536000, immutable";
+    try_files $uri =404;
+  }
+  location = /healthz { access_log off; return 200 "ok"; }
+  location / {
+    include /etc/nginx/snippets/security-headers.conf;
+    add_header Cache-Control "no-cache";
+    try_files $uri /index.html;
+  }
+}

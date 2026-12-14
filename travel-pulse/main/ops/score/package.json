@@ -1,0 +1,9 @@
+{
+  "name": "travel-pulse-score-all",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "typecheck": "node ../../app/api/node_modules/typescript/bin/tsc -p ."
+  }
+}

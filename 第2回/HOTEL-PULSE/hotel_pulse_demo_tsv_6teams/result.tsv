@@ -1,0 +1,7 @@
+﻿site_url	group_name	success_count	revenue_jpy	score_status	run_id
+https://team-1.example.invalid	岩田&下野チーム	7500	75000000	PROVISIONAL	load-k6-00000000000000000000000000000001
+https://team-2.example.invalid	小澤&弓岡チーム	10000	100000000	PROVISIONAL	load-k6-00000000000000000000000000000002
+https://team-3.example.invalid	クリス&立石チーム	8500	85000000	PROVISIONAL	load-k6-00000000000000000000000000000003
+https://team-4.example.invalid	土井&畑チーム	6500	65000000	PROVISIONAL	load-k6-00000000000000000000000000000004
+https://team-5.example.invalid	萩原&鈴木涼チーム	7000	70000000	PROVISIONAL	load-k6-00000000000000000000000000000005
+https://team-6.example.invalid	福島&藤田チーム	5250	52500000	PROVISIONAL	load-k6-00000000000000000000000000000006

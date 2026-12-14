@@ -1,0 +1,11 @@
+# 秘密・手元の設定（コミットしない）
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node
+node_modules/
+dist/
+.vite/

@@ -1,0 +1,202 @@
+/* 段階1：エリア階層・絞り込み・口コミ・ヘルプ・フッター。色・余白・文字の大きさは styles.css のトークンだけを使う */
+
+/* ---------- ヘッダー（項目が増えたので、狭い画面では横にスクロール） ---------- */
+@media (max-width: 720px) {
+  .site-nav { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .site-nav a { white-space: nowrap; }
+}
+
+/* ---------- パンくず ---------- */
+.crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); margin: var(--sp-4) 0 0; padding: 0; }
+.crumbs li { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.crumbs li + li::before { content: '›'; color: var(--text-3); }
+.page--hotel .crumbs ol, .page .crumbs ol { margin-top: 0; }
+
+.section__head--row { display: flex; justify-content: space-between; align-items: end; gap: var(--sp-3); flex-wrap: wrap; }
+.kind-tag { display: inline-block; margin-left: var(--sp-2); padding: 1px 8px; border: 1px solid var(--border-strong); border-radius: 999px; font-size: var(--fs-xs); color: var(--text-2); letter-spacing: 0; }
+.page--narrow { max-width: 880px; }
+.page-head { margin-bottom: var(--sp-5); }
+.page-head p { margin: 0; }
+
+/* ---------- 絞り込み ---------- */
+.filters__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sp-2); }
+.filters__head .filters__title { margin: 0; }
+.filters__count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: var(--sp-2); border-radius: 999px; background: var(--brand); color: var(--brand-ink); font-size: var(--fs-xs); padding: 0 6px; }
+.check__n { margin-left: auto; color: var(--text-3); font-size: var(--fs-xs); }
+.filters__done, .filters-toggle { display: none; }
+.results__tools { display: flex; align-items: end; gap: var(--sp-3); }
+/* 狭い画面：絞り込みは下から出るパネル */
+@media (max-width: 900px) {
+  .filters-toggle { display: inline-flex; }
+  .filters { display: none; }
+  .filters.is-open { display: block; position: fixed; inset: auto 0 0 0; max-height: 85vh; overflow-y: auto; z-index: 60; border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: 0 -8px 32px rgb(0 0 0 / 25%); padding-bottom: 0; }
+  .filters__done { display: block; position: sticky; bottom: 0; width: calc(100% + 2 * var(--sp-4)); margin: var(--sp-3) calc(-1 * var(--sp-4)) 0; border-radius: 0; }
+}
+
+/* ---------- 口コミ ---------- */
+.score-link { text-decoration: none; color: inherit; }
+.reviews__summary { display: grid; grid-template-columns: auto 1fr 1fr; gap: var(--sp-5); align-items: start; margin-bottom: var(--sp-4); }
+@media (max-width: 860px) { .reviews__summary { grid-template-columns: 1fr; } }
+.reviews__cats, .reviews__dist { margin: 0; display: grid; gap: var(--sp-2); }
+.bar-row { display: grid; grid-template-columns: 9em 1fr; align-items: center; gap: var(--sp-3); font-size: var(--fs-sm); }
+.bar-row dt { color: var(--text-2); }
+.bar-row dd { margin: 0; display: grid; grid-template-columns: 1fr 3.2em; align-items: center; gap: var(--sp-2); text-align: right; font-variant-numeric: tabular-nums; }
+.bar { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; display: block; }
+.bar > span { display: block; height: 100%; border-radius: 999px; background: var(--brand); }
+.bar--muted > span { background: var(--gold); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-4); }
+.chips button, .chips--links a { height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-2); font-size: var(--fs-sm); font-weight: 600; }
+.chips button:hover:not(.is-on):not(:disabled) { border-color: var(--text-3); color: var(--text); }
+.chips button.is-on { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.chips--links a { display: inline-flex; align-items: center; gap: var(--sp-2); text-decoration: none; color: var(--text); }
+.chips--links a:hover { border-color: var(--brand); }
+.review-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--sp-3); margin-bottom: var(--sp-4); }
+@media (max-width: 400px) { .review-list { grid-template-columns: 1fr; } }
+.review { display: grid; gap: var(--sp-2); align-content: start; }
+.review__head { display: grid; grid-template-columns: auto 1fr auto; gap: var(--sp-3); align-items: center; }
+.review__head div { display: grid; }
+.review__head .muted { font-size: var(--fs-xs); }
+.review__avatar { width: 36px; height: 36px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); display: grid; place-items: center; font-weight: 700; }
+.review__score { background: var(--brand); color: var(--brand-ink); border-radius: 8px 8px 8px 0; padding: 4px 8px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.review__title { margin: 0; font-size: var(--fs-md); }
+.review__good, .review__bad { margin: 0; font-size: var(--fs-sm); color: var(--text-2); display: grid; grid-template-columns: 1.4em 1fr; }
+.review__mark { color: var(--text-3); font-weight: 700; }
+.review__mark--good { color: var(--ok); }
+.reviews__note { font-size: var(--fs-xs); margin-top: var(--sp-3); }
+
+/* ---------- エリア ---------- */
+.areas-layout { display: grid; grid-template-columns: 380px 1fr; gap: var(--sp-5); align-items: start; }
+@media (max-width: 960px) { .areas-layout { grid-template-columns: 1fr; } }
+.japan-map { margin: 0; position: sticky; top: 88px; }
+@media (max-width: 960px) { .japan-map { position: static; } }
+.japan-map svg { width: 100%; height: auto; display: block; }
+.japan-map__tile { fill: var(--surface-2); stroke: var(--border-strong); stroke-width: 1; transition: fill .15s; }
+.japan-map__link:hover .japan-map__tile, .japan-map__link:focus-visible .japan-map__tile { fill: color-mix(in srgb, var(--brand) 18%, var(--surface)); stroke: var(--brand); }
+.japan-map__link:focus-visible { outline: none; }
+.japan-map__name { font-size: 13px; font-weight: 700; fill: var(--text); }
+.japan-map__n { font-size: 12px; fill: var(--text-3); }
+.japan-map figcaption { font-size: var(--fs-xs); margin-top: var(--sp-2); text-align: center; }
+.region-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--sp-3); }
+.region { display: grid; gap: var(--sp-3); align-content: start; }
+.region__name { margin: 0; font-family: var(--font-serif); font-size: var(--fs-lg); display: flex; justify-content: space-between; align-items: baseline; }
+.region__name a { color: var(--text); text-decoration: none; display: inline-block; padding: 2px 0; }
+.region__name .muted { font-family: var(--font-sans); font-size: var(--fs-xs); }
+.region__pref-name { font-weight: 700; font-size: var(--fs-sm); color: var(--text); display: inline-block; padding: 4px 0; }
+.region__areas { list-style: none; margin: var(--sp-1) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px var(--sp-3); font-size: var(--fs-sm); }
+.region__areas .muted { font-size: var(--fs-xs); }
+
+.area-hero { position: relative; background: var(--band) center 55% / cover; color: #fff; }
+.area-hero__inner { position: relative; padding-top: 64px; padding-bottom: 48px; }
+.area-hotels { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: var(--sp-3); }
+@media (max-width: 480px) { .area-hotels { grid-template-columns: 1fr; } }
+.area-hotel { display: grid; grid-template-columns: 140px 1fr; gap: var(--sp-3); padding: 0; overflow: hidden; text-decoration: none; color: var(--text); }
+.area-hotel:hover { box-shadow: var(--shadow); }
+.area-hotel img { width: 100%; height: 100%; min-height: 140px; object-fit: cover; display: block; }
+.area-hotel__body { display: grid; gap: var(--sp-1); padding: var(--sp-3) var(--sp-3) var(--sp-3) 0; align-content: start; }
+.area-hotel__name { font-family: var(--font-serif); font-size: var(--fs-md); }
+.area-hotel__catch { font-size: var(--fs-xs); }
+
+/* ---------- トップ：人気の行き先・宿のタイプ ---------- */
+.place-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
+@media (max-width: 720px) { .place-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.place-card { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: var(--radius-lg); overflow: hidden; color: #fff; text-decoration: none; background: var(--band); }
+.place-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+.place-card:hover img { transform: scale(1.04); }
+.place-card__shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgb(10 16 30 / 70%)); }
+.place-card__name { position: absolute; left: var(--sp-4); bottom: 30px; font-family: var(--font-serif); font-size: var(--fs-xl); font-weight: 700; }
+.place-card__n { position: absolute; left: var(--sp-4); bottom: var(--sp-3); font-size: var(--fs-xs); opacity: .9; }
+.kind-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); }
+@media (max-width: 900px) { .kind-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kind-card { display: grid; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; text-decoration: none; color: var(--text); }
+.kind-card:hover { box-shadow: var(--shadow); }
+.kind-card img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
+.kind-card__body { display: grid; gap: 2px; padding: var(--sp-3); }
+.kind-card__body .muted { font-size: var(--fs-xs); }
+
+/* ---------- ヘルプ・規約 ---------- */
+.help-hero { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-3) var(--sp-4); align-items: center; margin-bottom: var(--sp-4); }
+.help-hero > .icon { color: var(--gold); }
+.help-hero .page-title { margin: 0 0 var(--sp-1); }
+.help-hero p { margin: 0; }
+.help-hero__search { grid-column: 1 / -1; }
+.help-hero__search input { width: 100%; }
+.help-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); margin-bottom: var(--sp-6); }
+@media (max-width: 640px) { .help-quick { grid-template-columns: 1fr; } }
+.help-quick__item { display: grid; gap: 2px; text-decoration: none; color: var(--text); }
+.help-quick__item .icon { color: var(--brand); margin-bottom: var(--sp-1); }
+.help-quick__item .muted { font-size: var(--fs-xs); }
+.faq { margin-bottom: var(--sp-5); }
+.faq__cat { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-lg); margin: 0 0 var(--sp-2); }
+.faq__cat .icon { color: var(--gold); }
+.faq__item { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); margin-bottom: var(--sp-2); }
+.faq__item summary { cursor: pointer; padding: var(--sp-3) var(--sp-4); font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: var(--sp-3); }
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__item summary::after { content: '+'; color: var(--text-3); font-weight: 400; }
+.faq__item[open] summary::after { content: '−'; }
+.faq__item p { margin: 0; padding: 0 var(--sp-4) var(--sp-3); color: var(--text-2); }
+.faq__item .panel__link { display: inline-flex; margin: 0 var(--sp-4) var(--sp-3); }
+.doc h2 { font-size: var(--fs-md); margin: var(--sp-5) 0 var(--sp-2); }
+.doc p { color: var(--text-2); }
+.doc__demo { background: var(--surface-2); border-radius: var(--radius-sm); padding: var(--sp-2) var(--sp-3); font-size: var(--fs-sm); }
+.doc__company { margin-top: var(--sp-4); }
+
+/* ---------- フッター ---------- */
+.site-footer__grid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: var(--sp-5); padding-top: var(--sp-6); padding-bottom: var(--sp-4); }
+@media (max-width: 720px) { .site-footer__grid { grid-template-columns: 1fr 1fr; } .site-footer__brand { grid-column: 1 / -1; } }
+.site-footer__brand { display: grid; gap: var(--sp-1); align-content: start; }
+.site-footer h2 { font-size: var(--fs-xs); color: var(--text-2); margin: 0 0 var(--sp-2); letter-spacing: .06em; }
+.site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.site-footer nav a { color: var(--text-3); text-decoration: none; }
+.site-footer nav a:hover { color: var(--text); text-decoration: underline; }
+.site-footer__note { display: block; padding-bottom: var(--sp-5); font-size: var(--fs-xs); border-top: 1px solid var(--border); padding-top: var(--sp-3); }
+
+/* エリアの見出し：写真の上の文字が読めるよう、全体を暗くする */
+.area-hero .hero__shade { background: linear-gradient(180deg, rgb(10 16 30 / 62%) 0%, rgb(10 16 30 / 55%) 60%, rgb(10 16 30 / 75%) 100%); }
+/* フッターのエリア一覧は2列 */
+.site-footer nav[aria-label="エリア"] ul { grid-template-columns: repeat(2, max-content); column-gap: var(--sp-5); }
+/* スマホ：カードの縦の長い列は横にスクロール */
+@media (max-width: 640px) {
+  .dest-grid--scroll { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--sp-2); }
+  .dest-grid--scroll > * { scroll-snap-align: start; }
+}
+
+/* スマホの絞り込み：後ろを暗くして、押すと閉じる */
+.filters-backdrop { display: none; }
+.filters__close { display: none; }
+@media (max-width: 900px) {
+  .filters-backdrop { display: block; position: fixed; inset: 0; background: rgb(0 0 0 / 45%); z-index: 55; }
+  .filters.is-open .filters__close { display: inline-flex; }
+  .filters.is-open:focus { outline: none; }
+}
+.area-hotel--skeleton { min-height: 140px; background: var(--surface-2); border-color: transparent; }
+
+/* ---------- 段階2：お気に入り・口コミの投稿・お問い合わせ ---------- */
+.fav-btn { width: 36px; height: 36px; padding: 0; border-radius: 999px; display: inline-grid; place-items: center; background: var(--surface); color: var(--text-2); border: 1px solid var(--border-strong); vertical-align: middle; }
+.fav-btn:hover { color: var(--danger); border-color: var(--danger); background: var(--surface); }
+.fav-btn.is-on { color: var(--danger-ink); background: var(--danger); border-color: var(--danger); }
+.fav-btn.is-on .icon path { fill: currentColor; }
+.fav-wrap { position: relative; }
+.fav-wrap__btn { position: absolute; top: 10px; right: 10px; box-shadow: var(--shadow); }
+.hotel-card__photo-wrap, .hotel-card__photo-wrap .hotel-card__photo { height: 100%; }
+.hotel-card__photo-wrap .hotel-card__photo { display: block; }
+.site-nav__fav { display: inline-flex; align-items: center; gap: 4px; }
+.site-nav__count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--danger); color: var(--danger-ink); font-size: var(--fs-xs); font-weight: 700; }
+.reviews .section__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--sp-2) var(--sp-4); }
+.reviews .section__head > p { flex-basis: 100%; order: 3; }
+.reviews__write { display: inline-flex; gap: 6px; align-items: center; text-decoration: none; }
+.review__new { margin-left: var(--sp-2); font-size: var(--fs-xs); }
+.review__reply { background: var(--surface-2); border-radius: var(--radius-sm); padding: var(--sp-2) var(--sp-3); font-size: var(--fs-sm); }
+.review__reply strong { font-size: var(--fs-xs); color: var(--text-2); }
+.review__reply p { margin: 2px 0 0; color: var(--text-2); white-space: pre-wrap; }
+.review__good, .review__bad { white-space: pre-wrap; overflow-wrap: anywhere; }
+.review-form fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: var(--sp-3); }
+.review-form legend, .page--narrow form legend { font-weight: 700; margin-bottom: var(--sp-2); padding: 0; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+@media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+.score-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--sp-3); } /* 総合＋6項目＝7つを1段に */
+@media (max-width: 760px) { .score-grid { grid-template-columns: repeat(4, 1fr); } }
+.score-field select { width: 100%; }
+.counter { display: block; text-align: right; font-size: var(--fs-xs); font-weight: 400; }
+.review-form__note { font-size: var(--fs-xs); margin: 0; }
+.done { text-align: center; display: grid; gap: var(--sp-3); justify-items: center; padding: var(--sp-7) var(--sp-4); }
+.done > .icon { color: var(--ok); }

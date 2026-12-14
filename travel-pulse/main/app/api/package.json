@@ -1,0 +1,27 @@
+{
+  "name": "travel-pulse-api",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/server.ts",
+    "migrate": "node src/migrate.ts",
+    "seed": "node src/seed.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --env-file=../.env --test --test-concurrency=1 test/*.test.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-sqs": "^3.1178.0",
+    "aws-jwt-verify": "^5.2.1",
+    "fastify": "^5.12.8",
+    "ioredis": "^5.11.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/pg": "^8.23.1",
+    "typescript": "^5.9.3"
+  }
+}

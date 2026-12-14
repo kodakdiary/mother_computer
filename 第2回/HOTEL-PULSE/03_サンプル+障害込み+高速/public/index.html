@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="HOTEL PULSEの客室案内とご宿泊予約。スタンダード、デラックス、スイートからお選びいただけます。">
+  <meta name="theme-color" content="#101c27">
+  <link rel="stylesheet" href="/style.css?v=booking-controls">
+  <link rel="preload" as="image" href="/lobby.webp">
+  <script src="/app.js?v=booking-controls" defer></script>
+  <title>HOTEL PULSE | ご宿泊予約</title>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ</a>
+  <header class="top" id="top">
+    <div class="shell top-inner">
+      <a class="brand" href="#top" aria-label="HOTEL PULSE ホーム">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>HOTEL<span class="brand-accent">PULSE</span></span>
+      </a>
+      <nav aria-label="メインナビゲーション">
+        <a href="#rooms">客室案内</a>
+        <a href="#reserve">ご宿泊予約</a>
+        <a href="#history">予約確認</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="shell hero-inner">
+        <p class="eyebrow">TOKYO, JAPAN</p>
+        <h1 id="hero-title">東京で過ごす、<br>穏やかなひととき。</h1>
+        <p class="hero-description">街を一望するラウンジと、静かにくつろげる客室。<br class="wide-break">HOTEL PULSE で、東京での滞在をお楽しみください。</p>
+      </div>
+    </section>
+    <div class="shell details">
+      <section class="booking card" id="reserve" aria-labelledby="booking-title">
+        <h2 id="booking-title">ご宿泊予約</h2>
+        <p class="section-intro">日程とお好みの客室をお選びください。</p>
+        <form id="booking-form" data-testid="booking-form" aria-describedby="booking-notice">
+          <div class="dates">
+            <label for="checkin">チェックイン
+              <input type="date" name="check_in" id="checkin" data-testid="checkin" required>
+            </label>
+            <label for="checkout">チェックアウト
+              <input type="date" name="check_out" id="checkout" data-testid="checkout" required>
+            </label>
+          </div>
+          <label class="room-field" for="room">客室タイプ
+            <select name="room_type" id="room" data-testid="room-type" required>
+              <option value="standard">スタンダードルーム</option>
+              <option value="deluxe">デラックスルーム</option>
+              <option value="suite">スイートルーム</option>
+            </select>
+          </label>
+          <div class="booking-total">
+            <div><strong>合計料金</strong><small>1予約あたり</small></div>
+            <b>¥10,000</b>
+          </div>
+          <button class="button ink" id="submit" type="submit" data-testid="booking-submit">この内容で予約する</button>
+        </form>
+        <div id="result" class="result" role="status" aria-live="polite" aria-atomic="true" data-testid="booking-result" hidden></div>
+        <p class="notice" id="booking-notice">架空ホテルの予約体験です。実際の宿泊・決済は発生しません。</p>
+        <section class="history" id="history" aria-labelledby="history-title">
+          <div class="history-heading">
+            <h3 id="history-title">最近のご予約</h3>
+          </div>
+          <p class="history-status" id="history-status" role="status">このブラウザーでのご予約を確認できます。</p>
+          <ul id="history-list" class="history-list" data-testid="booking-history" aria-label="最近の予約一覧" hidden></ul>
+        </section>
+      </section>
+      <section class="rooms" id="rooms" aria-labelledby="rooms-title">
+        <h2 id="rooms-title">客室のご案内</h2>
+        <p class="section-intro">どの客室も、日程を問わず1予約 ¥10,000 です。</p>
+        <div class="room-list">
+          <article class="room-card">
+            <div>
+              <h3>スタンダードルーム</h3>
+              <p>クイーンベッドを備えた、落ち着きのある客室です。</p>
+            </div>
+          </article>
+          <article class="room-card">
+            <div>
+              <h3>デラックスルーム</h3>
+              <p>キングベッドと窓辺のシーティングスペースで、ゆっくりお過ごしいただけます。</p>
+            </div>
+          </article>
+          <article class="room-card">
+            <div>
+              <h3>スイートルーム</h3>
+              <p>ベッドルームとリビングが分かれた、ゆとりのある客室です。</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <a class="brand" href="#top">HOTEL<span class="brand-accent">PULSE</span></a>
+      <a href="#reserve">ご宿泊予約</a>
+    </div>
+  </footer>
+</body>
+</html>

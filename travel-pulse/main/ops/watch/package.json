@@ -1,0 +1,28 @@
+{
+  "name": "travel-pulse-ops-watch",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@aws-sdk/client-cloudwatch": "^3.1178.0",
+    "@aws-sdk/client-cloudwatch-logs": "^3.1188.0",
+    "@aws-sdk/client-cognito-identity-provider": "^3.1188.0",
+    "@aws-sdk/client-ec2": "^3.1188.0",
+    "@aws-sdk/client-s3": "^3.1178.0",
+    "@aws-sdk/client-sns": "^3.1178.0",
+    "pg": "^8.23.1",
+    "playwright": "1.65.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/pg": "^8.23.1",
+    "typescript": "^5.9.3"
+  }
+}

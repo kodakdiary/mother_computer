@@ -1,0 +1,40 @@
+{
+  "55": [
+    { "scene": "opening", "phase": "complete", "fromMs": 0, "toMs": 2000 },
+    { "scene": "performance-race", "phase": "ready", "fromMs": 2000, "toMs": 3000 },
+    { "scene": "performance-race", "phase": "playing", "fromMs": 3000, "toMs": 11000 },
+    { "scene": "performance-race", "phase": "complete", "fromMs": 11000, "toMs": 13000 },
+    { "scene": "performance-score", "phase": "complete", "fromMs": 13000, "toMs": 16000 },
+    { "scene": "incident-race", "phase": "ready", "fromMs": 16000, "toMs": 17000 },
+    { "scene": "incident-race", "phase": "playing", "fromMs": 17000, "toMs": 23000 },
+    { "scene": "incident-race", "phase": "complete", "fromMs": 23000, "toMs": 25000 },
+    { "scene": "uiux-race", "phase": "ready", "fromMs": 25000, "toMs": 26000 },
+    { "scene": "uiux-race", "phase": "playing", "fromMs": 26000, "toMs": 32000 },
+    { "scene": "uiux-race", "phase": "complete", "fromMs": 32000, "toMs": 34000 },
+    { "scene": "overall-performance", "phase": "playing", "fromMs": 34000, "toMs": 37000 },
+    { "scene": "overall-incident", "phase": "playing", "fromMs": 37000, "toMs": 42000 },
+    { "scene": "overall-uiux", "phase": "playing", "fromMs": 42000, "toMs": 47000 },
+    { "scene": "overall-total", "phase": "complete", "fromMs": 47000, "toMs": 50000 },
+    { "scene": "overall-champion", "phase": "complete", "fromMs": 50000, "toMs": 55000 },
+    { "scene": "final", "phase": "complete", "fromMs": 55000, "toMs": null }
+  ],
+  "97": [
+    { "scene": "opening", "phase": "complete", "fromMs": 0, "toMs": 5000 },
+    { "scene": "performance-race", "phase": "ready", "fromMs": 5000, "toMs": 7000 },
+    { "scene": "performance-race", "phase": "playing", "fromMs": 7000, "toMs": 15000 },
+    { "scene": "performance-race", "phase": "complete", "fromMs": 15000, "toMs": 21000 },
+    { "scene": "performance-score", "phase": "complete", "fromMs": 21000, "toMs": 29000 },
+    { "scene": "incident-race", "phase": "ready", "fromMs": 29000, "toMs": 31000 },
+    { "scene": "incident-race", "phase": "playing", "fromMs": 31000, "toMs": 38000 },
+    { "scene": "incident-race", "phase": "complete", "fromMs": 38000, "toMs": 44000 },
+    { "scene": "uiux-race", "phase": "ready", "fromMs": 44000, "toMs": 46000 },
+    { "scene": "uiux-race", "phase": "playing", "fromMs": 46000, "toMs": 53000 },
+    { "scene": "uiux-race", "phase": "complete", "fromMs": 53000, "toMs": 59000 },
+    { "scene": "overall-performance", "phase": "playing", "fromMs": 59000, "toMs": 67000 },
+    { "scene": "overall-incident", "phase": "playing", "fromMs": 67000, "toMs": 75000 },
+    { "scene": "overall-uiux", "phase": "playing", "fromMs": 75000, "toMs": 83000 },
+    { "scene": "overall-total", "phase": "complete", "fromMs": 83000, "toMs": 90000 },
+    { "scene": "overall-champion", "phase": "complete", "fromMs": 90000, "toMs": 97000 },
+    { "scene": "final", "phase": "complete", "fromMs": 97000, "toMs": null }
+  ]
+}

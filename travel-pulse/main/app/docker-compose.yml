@@ -1,0 +1,94 @@
+# ローカル開発用。AWS の RDS / ElastiCache / SQS の代わりに同等品を立てる
+# 起動前に app/.env を作る（.env.example 参照。値はローカル専用）
+name: travel-pulse
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: travelpulse
+      POSTGRES_USER: travelpulse
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:?app/.env を作成してください}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U travelpulse -d travelpulse"]
+      interval: 3s
+      retries: 20
+  redis:
+    image: valkey/valkey:8-alpine
+    ports: ["127.0.0.1:6379:6379"]
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -qx PONG"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  sqs:
+    image: softwaremill/elasticmq-native:1.6.12
+    ports: ["127.0.0.1:9324:9324"]
+    volumes: ["./local/elasticmq.conf:/opt/elasticmq.conf:ro"]
+  # ElasticMQ 本体のイメージにシェルや curl がなくても待てるようにする。
+  sqs-ready:
+    image: node:24-slim
+    user: node
+    depends_on: [sqs]
+    command:
+      - node
+      - --input-type=module
+      - -e
+      - |
+        import { setTimeout as sleep } from 'node:timers/promises';
+        const until = Date.now() + 60_000;
+        while (Date.now() < until) {
+          try {
+            const signal = AbortSignal.timeout(Math.max(1, Math.min(2000, until - Date.now())));
+            const res = await fetch('http://sqs:9324/?Action=ListQueues', { signal });
+            if (res.ok && (await res.text()).includes('/travel-pulse-events</QueueUrl>')) process.exit(0);
+          } catch {
+            // 起動直後の接続失敗は制限時間内で再試行する。
+          }
+          await sleep(Math.max(0, Math.min(1000, until - Date.now())));
+        }
+        console.error('ElasticMQ の ListQueues で travel-pulse-events を60秒以内に確認できません。docker compose logs sqs を確認してください。');
+        process.exit(1);
+  api:
+    build: ./api
+    environment: &appenv
+      NODE_ENV: development
+      SEED_ON_START: "${SEED_ON_START:-true}"
+      PORT: "3000"
+      DATABASE_URL: postgres://travelpulse:${LOCAL_DB_PASSWORD}@postgres:5432/travelpulse
+      REDIS_URL: redis://redis:6379
+      SQS_QUEUE_URL: http://sqs:9324/000000000000/travel-pulse-events
+      SQS_ENDPOINT: http://sqs:9324
+      AWS_REGION: ap-northeast-1
+      AWS_ACCESS_KEY_ID: local
+      AWS_SECRET_ACCESS_KEY: local
+      AUTH_MODE: dev
+      ADMIN_DEV_TOKEN: ${ADMIN_DEV_TOKEN:?app/.env を作成してください}
+      MIGRATE_ON_START: "true"
+      TRUST_PROXY_HOPS: "1" # web(nginx) の1段だけ信用
+    ports: ["127.0.0.1:3000:3000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health', { signal: AbortSignal.timeout(2000) }).then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 3s
+      timeout: 4s
+      retries: 40
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      sqs-ready: { condition: service_completed_successfully }
+  web:
+    build: ./web
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      api: { condition: service_healthy }
+  worker:
+    build: ./api
+    command: ["node", "src/worker.ts"]
+    environment:
+      <<: *appenv
+      SEED_ON_START: "false"
+    depends_on:
+      api: { condition: service_healthy }
+volumes:
+  pgdata:

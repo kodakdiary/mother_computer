@@ -1,0 +1,531 @@
+openapi: 3.1.0
+info:
+  title: HOTEL PULSE Booking API
+  version: 3.0.0
+  description: |
+    架空の宿泊予約を1件10,000円で保存する公開 API です。
+    宿泊予約照会以外の公開 API は任意の Origin から利用でき、通常の JSON 応答には Access-Control-Allow-Origin: * が付きます。
+    POST の Idempotency-Key は本文の request_id と同じ値を使います。
+    架空の氏名、メールアドレス、電話番号は競技用の予約に追加できます。実在の個人の連絡先は登録しないでください。
+servers:
+  - url: /
+paths:
+  /api/v1/health:
+    options:
+      summary: CORS プリフライト
+      responses:
+        '204':
+          $ref: '#/components/responses/CorsPreflight'
+    get:
+      summary: 稼働確認
+      responses:
+        '200':
+          description: 稼働中
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, version, scenario]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+                  version:
+                    type: string
+                    const: 3.0.0-starter
+                  scenario:
+                    type: string
+                    const: SURGE_10S_DRAIN20S_V3
+  /api/v1/demo-bookings:
+    options:
+      summary: CORS プリフライト
+      responses:
+        '204':
+          $ref: '#/components/responses/CorsPreflight'
+    post:
+      summary: 予約画面から架空の予約を確定
+      description: |
+        予約は D1 の preview_bookings に保存されます。guest_name、guest_email、guest_phone は送信できません。
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DemoBookingInput'
+      responses:
+        '201':
+          description: 初回の予約確定
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DemoBooking'
+        '200':
+          description: 同じ内容での再送。既存の予約を返す
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DemoBooking'
+        '400':
+          description: JSON、日程、客室、予約リクエスト ID が無効、または連絡先フィールドが含まれる
+        '409':
+          description: 同じキーに異なる内容の予約が存在
+        '415':
+          description: application/json が必要
+        '503':
+          description: データベースが利用できない
+  /api/v1/demo-bookings/{request_id}:
+    parameters:
+      - $ref: '#/components/parameters/RequestId'
+    options:
+      summary: CORS プリフライト
+      responses:
+        '204':
+          $ref: '#/components/responses/CorsPreflight'
+    get:
+      summary: 最近の予約を照会
+      description: |
+        旧版で作成した予約も、同じ request_id で照会できます。
+      responses:
+        '200':
+          description: 指定したリクエスト ID の予約
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DemoBooking'
+        '404':
+          description: 照会できる予約がない
+        '503':
+          description: データベースが利用できない
+  /api/v1/bookings:
+    options:
+      summary: CORS プリフライト
+      responses:
+        '204':
+          $ref: '#/components/responses/CorsPreflight'
+    post:
+      summary: 競技用の予約を確定
+      description: |
+        run ID に preview を使用できます。demo- で始まる ID は既存レコードの照会・集計に使います。
+        連絡先は3項目すべてを指定するか、すべて省略または null にします。
+        初回と同一内容の再送で confirmation_no を返します。応答に連絡先は含まれません。
+        DB 確定処理には、キュー待機・事前処理を終えてから応答生成まで100msの期限があります。
+        任意のサーバー受付締切 ADMISSION_END_EPOCH_MS はリクエスト到着時に判定します。
+        運営ランナーは開始から10秒未満まで送信し、開始から20秒まで受信した有効な201を採点候補にします。
+      security:
+        - CompetitionBearer: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBooking'
+            example:
+              run_id: run-demo-001
+              request_id: req-guest-0001
+              customer_id: synthetic-001
+              check_in: '2026-12-14'
+              check_out: '2026-12-15'
+              room_type: deluxe
+              guest_name: 架空 ゲスト
+              guest_email: guest@example.invalid
+              guest_phone: '+1 (202) 555-0100'
+      responses:
+        '201':
+          description: 初回の予約確定。DB への永続化を確認してから返す
+          headers:
+            X-Booking-Processing-Ms:
+              $ref: '#/components/headers/BookingProcessingMs'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunBooking'
+        '200':
+          description: 同じ内容での再送。既存の予約を返す。採点への加算なし
+          headers:
+            X-Booking-Processing-Ms:
+              $ref: '#/components/headers/BookingProcessingMs'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunBooking'
+        '400':
+          description: 予約情報、run ID、連絡先が無効
+        '401':
+          $ref: '#/components/responses/CompetitionUnauthorized'
+        '409':
+          description: 同じキーに異なる内容の予約が存在するか、同じ run と顧客 ID で予約済み
+        '415':
+          description: application/json が必要
+        '429':
+          description: |
+            アプリ起因ヘッダー付きの BOOKING_RATE_LIMITED はアプリの制限を表し、計測を継続する。
+            アプリ起因を確認できない429で運営ランナーは計測を停止する。
+          headers:
+            X-Hotel-Pulse-Error-Origin:
+              $ref: '#/components/headers/ApplicationErrorOrigin'
+        '503':
+          description: |
+            BOOKING_QUEUE_FULL とアプリ起因ヘッダーの組み合わせは、アプリのキュー満杯を表す。
+            同じヘッダー付きの TEMPORARILY_UNAVAILABLE もアプリ起因として扱う。
+            ADMISSION_CLOSED、DB_UNAVAILABLE、またはアプリ起因を確認できない503では、運営ランナーが計測を停止する。
+          headers:
+            X-Hotel-Pulse-Error-Origin:
+              $ref: '#/components/headers/ApplicationErrorOrigin'
+        '504':
+          description: |
+            アプリ起因ヘッダー付きの BOOKING_PROCESSING_TIMEOUT は DB 確定処理の100ms期限超過を表す。
+            開始済みの D1 書き込みが遅れて完了する場合がある。採点への加算なし。
+          headers:
+            X-Hotel-Pulse-Error-Origin:
+              $ref: '#/components/headers/ApplicationErrorOrigin'
+  /api/v1/bookings/{request_id}:
+    parameters:
+      - $ref: '#/components/parameters/RequestId'
+    options:
+      summary: CORS プリフライト
+      responses:
+        '204':
+          $ref: '#/components/responses/CorsPreflight'
+    get:
+      summary: 競技用の予約を照会
+      description: confirmation_no を含む予約を返します。応答に連絡先は含まれません。
+      security:
+        - CompetitionBearer: []
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+      responses:
+        '200':
+          description: 予約を返す
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunBooking'
+        '400':
+          description: 予約リクエスト ID または run ID が無効
+        '401':
+          $ref: '#/components/responses/CompetitionUnauthorized'
+        '404':
+          description: 予約が見つからない
+        '503':
+          description: データベースが利用できない
+  /api/v1/reservations/{confirmation_no}:
+    parameters:
+      - name: confirmation_no
+        in: path
+        required: true
+        description: 予約時に返る確認番号
+        schema:
+          $ref: '#/components/schemas/ConfirmationNo'
+    options:
+      summary: 宿泊予約照会の OPTIONS 応答
+      responses:
+        '204':
+          description: クロスオリジンアクセスを許可しない空の応答
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/ReservationNoStore'
+    get:
+      summary: 確認番号と電話番号で宿泊予約を照会
+      description: |
+        照会には登録した電話番号を1つ指定します。数字で照合し、表記上の区切りは比較から除きます。
+        この経路には Access-Control-Allow-Origin が付きません。
+      parameters:
+        - name: phone
+          in: query
+          required: true
+          description: 予約に登録した電話番号
+          schema:
+            $ref: '#/components/schemas/GuestPhone'
+          example: '12025550100'
+      responses:
+        '200':
+          description: 電話番号が一致した予約
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/ReservationNoStore'
+            Referrer-Policy:
+              $ref: '#/components/headers/ReservationNoReferrer'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+              example:
+                confirmation_no: R0000001
+                guest_name: 架空 ゲスト
+                guest_email: guest@example.invalid
+                guest_phone: '+1 (202) 555-0100'
+                check_in: '2026-12-14'
+                check_out: '2026-12-15'
+                room_type: deluxe
+                status: CONFIRMED
+        '404':
+          description: 確認番号または電話番号の不足・不一致、予約なし、または連絡先未登録
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/ReservationNoStore'
+            Referrer-Policy:
+              $ref: '#/components/headers/ReservationNoReferrer'
+        '503':
+          description: データベースが利用できない
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/ReservationNoStore'
+            Referrer-Policy:
+              $ref: '#/components/headers/ReservationNoReferrer'
+  /api/v1/stats:
+    options:
+      summary: CORS プリフライト
+      responses:
+        '204':
+          $ref: '#/components/responses/CorsPreflight'
+    get:
+      summary: 競技用 run の参考集計
+      description: 計測開始前の認証と未使用の run_id の確認に使います。競技結果は k6 が受信した有効な予約応答から集計します。
+      security:
+        - CompetitionBearer: []
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+      responses:
+        '200':
+          description: 確定予約数と参考売上
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunStats'
+        '400':
+          description: run ID が無効
+        '401':
+          $ref: '#/components/responses/CompetitionUnauthorized'
+        '503':
+          description: データベースが利用できない
+components:
+  securitySchemes:
+    CompetitionBearer:
+      type: http
+      scheme: bearer
+      description: |
+        競技用の予約確定、予約照会、参考集計に使います。
+        サーバー側のシークレット RUN_BEARER_TOKEN と同じ値を Authorization: Bearer <token> で送信します。
+  headers:
+    BookingProcessingMs:
+      description: DB 確定処理の開始から応答生成までの経過時間（ミリ秒）。キュー待機、事前処理、通信時間を除く
+      required: true
+      schema:
+        type: number
+        minimum: 0
+        exclusiveMaximum: 100
+    ApplicationErrorOrigin:
+      description: API が明示的に返すキュー満杯・確定期限超過などのアプリ起因エラーを識別する。ヘッダーのない基盤エラーとは区別する
+      schema:
+        type: string
+        const: application
+    ReservationNoStore:
+      schema:
+        type: string
+        const: no-store
+    ReservationNoReferrer:
+      schema:
+        type: string
+        const: no-referrer
+  responses:
+    CompetitionUnauthorized:
+      description: Bearer トークンがないか不一致、またはサーバー側で未設定か16文字未満
+      headers:
+        WWW-Authenticate:
+          schema:
+            type: string
+            const: Bearer
+    CorsPreflight:
+      description: 任意の Origin からの API アクセスに対するプリフライト応答
+      headers:
+        Access-Control-Allow-Origin:
+          schema:
+            type: string
+            const: '*'
+        Access-Control-Allow-Methods:
+          schema:
+            type: string
+            const: GET, POST, OPTIONS
+        Access-Control-Allow-Headers:
+          schema:
+            type: string
+            const: Content-Type, Idempotency-Key, Authorization
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: 本文の request_id と同じ値
+      schema:
+        $ref: '#/components/schemas/RequestId'
+    RequestId:
+      name: request_id
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/RequestId'
+    RunId:
+      name: run_id
+      in: query
+      required: true
+      description: 照会・集計対象の run ID。preview と既存の demo- run も指定できます。
+      schema:
+        $ref: '#/components/schemas/Identifier'
+  schemas:
+    Identifier:
+      type: string
+      minLength: 1
+      maxLength: 128
+      pattern: '^[A-Za-z0-9_.:-]+$'
+    RequestId:
+      allOf:
+        - $ref: '#/components/schemas/Identifier'
+        - minLength: 8
+    StayInput:
+      type: object
+      required: [request_id, check_in, check_out, room_type]
+      properties:
+        request_id:
+          $ref: '#/components/schemas/RequestId'
+        check_in:
+          type: string
+          format: date
+        check_out:
+          type: string
+          format: date
+          description: チェックインより後の日付
+        room_type:
+          type: string
+          enum: [standard, deluxe, suite]
+    DemoBookingInput:
+      allOf:
+        - $ref: '#/components/schemas/StayInput'
+        - type: object
+          properties:
+            guest_name: false
+            guest_email: false
+            guest_phone: false
+    DemoBooking:
+      allOf:
+        - $ref: '#/components/schemas/DemoBookingInput'
+        - type: object
+          required: [booking_id, amount_jpy]
+          properties:
+            booking_id:
+              type: string
+            amount_jpy:
+              type: integer
+              const: 10000
+            status:
+              type: string
+              const: CONFIRMED
+            confirmed_at:
+              type: string
+              format: date-time
+    GuestName:
+      type: string
+      minLength: 1
+      maxLength: 60
+      pattern: '\S'
+      description: 架空の氏名。前後の空白を除いて保存します。
+    GuestEmail:
+      type: string
+      minLength: 3
+      maxLength: 185
+      pattern: '^[^\s@]{1,64}@[^\s@]{1,120}$'
+      description: 架空のメールアドレス
+    GuestPhone:
+      type: string
+      minLength: 10
+      maxLength: 20
+      pattern: '^(?=(?:[^0-9]*[0-9]){10,15}[^0-9]*$)[0-9+() -]{10,20}$'
+      description: 架空の電話番号。数字、プラス記号、丸括弧、ハイフン、半角スペースを使用でき、10〜15桁の数字を含みます。
+    ConfirmationNo:
+      type: string
+      pattern: '^R[0-9]{7,16}$'
+      description: bookings.rowid の正の整数に R を付け、数字を7桁以上にゼロ埋めした予約確認番号
+      example: R0000001
+    CreateBooking:
+      allOf:
+        - $ref: '#/components/schemas/StayInput'
+        - type: object
+          required: [run_id, customer_id]
+          properties:
+            run_id:
+              allOf:
+                - $ref: '#/components/schemas/Identifier'
+                - not:
+                    pattern: '^demo-'
+            customer_id:
+              $ref: '#/components/schemas/Identifier'
+              description: 架空の顧客を表す不透明な識別子。個人情報を含めないでください。
+          oneOf:
+            - properties:
+                guest_name:
+                  type: 'null'
+                guest_email:
+                  type: 'null'
+                guest_phone:
+                  type: 'null'
+            - required: [guest_name, guest_email, guest_phone]
+              properties:
+                guest_name:
+                  $ref: '#/components/schemas/GuestName'
+                guest_email:
+                  $ref: '#/components/schemas/GuestEmail'
+                guest_phone:
+                  $ref: '#/components/schemas/GuestPhone'
+    RunBooking:
+      allOf:
+        - $ref: '#/components/schemas/DemoBooking'
+        - type: object
+          required: [run_id, customer_id, status, confirmed_at, confirmation_no]
+          properties:
+            confirmation_no:
+              $ref: '#/components/schemas/ConfirmationNo'
+            run_id:
+              $ref: '#/components/schemas/Identifier'
+            customer_id:
+              $ref: '#/components/schemas/Identifier'
+    Reservation:
+      type: object
+      required: [confirmation_no, guest_name, guest_email, guest_phone, check_in, check_out, room_type, status]
+      properties:
+        confirmation_no:
+          $ref: '#/components/schemas/ConfirmationNo'
+        guest_name:
+          $ref: '#/components/schemas/GuestName'
+        guest_email:
+          $ref: '#/components/schemas/GuestEmail'
+        guest_phone:
+          $ref: '#/components/schemas/GuestPhone'
+        check_in:
+          type: string
+          format: date
+        check_out:
+          type: string
+          format: date
+        room_type:
+          type: string
+          enum: [standard, deluxe, suite]
+        status:
+          type: string
+          const: CONFIRMED
+    RunStats:
+      type: object
+      required: [run_id, confirmed_count, displayed_revenue_jpy, note]
+      properties:
+        run_id:
+          $ref: '#/components/schemas/Identifier'
+        confirmed_count:
+          type: integer
+          minimum: 0
+        displayed_revenue_jpy:
+          type: integer
+          minimum: 0
+        note:
+          type: string

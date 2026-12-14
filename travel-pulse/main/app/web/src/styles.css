@@ -1,0 +1,262 @@
+/* MothCom Travel.com デザインの決まり（トークン）
+   雰囲気：上質・落ち着き（白と濃紺、余白多め、見出しは明朝）
+   色・文字・余白・角丸・高さはここだけで決め、画面側では直接の数値を書かない */
+:root {
+  color-scheme: light;
+  /* 面 */
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --surface-2: #f1efea;
+  --border: #e2dfd7;
+  --border-strong: #c9c5bb;
+  /* 文字 */
+  --text: #1a1d24;
+  --text-2: #4b505c;
+  --text-3: #5f6470; /* 補足の文字。#6f7480 は背景 #f7f6f2 で 4.33 と AA(4.5) 未満だった（11/28 棚卸し） */
+  /* ブランド（濃紺）と差し色（金）。金は飾りだけに使い、文字色にしない */
+  --brand: #1b2a4a;
+  --brand-ink: #ffffff;
+  --brand-hover: #26385f;
+  --band: #1b2a4a; /* 検索窓の帯（明暗どちらでも暗い紺） */
+  --gold: #b8955a;
+  --star: #86632a; /* 星★は文字なので飾りの金より濃く。白 5.5・背景 5.1・surface-2 4.8 */
+  --link: #24518f;
+  --focus: #3b6fc4;
+  /* 状態 */
+  --ok: #1f7a4d;
+  --warn: #8a5300;
+  --danger: #b42318;
+  --danger-ink: #ffffff; /* 赤い面の上の文字。ダークは明るい赤になるので濃い文字にする */
+  /* グラフ（ダッシュボード） */
+  --series-1: #2d5ba3;
+  --grid: #e8e5de;
+
+  /* 文字 */
+  --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, system-ui, sans-serif;
+  --font-serif: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", serif;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 15px;
+  --fs-lg: 17px;
+  --fs-xl: 22px;
+  --fs-2xl: 28px;
+  --fs-3xl: 36px;
+
+  /* 形 */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --control-h: 44px; /* 入力欄・ボタンの高さを全画面で揃える */
+  --shadow: 0 1px 2px rgb(16 24 40 / 4%), 0 4px 16px rgb(16 24 40 / 6%);
+
+  /* 余白（4 の倍数） */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+}
+
+/* ダーク：OS 設定に従う。data-theme で明示もできる */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0f1218;
+    --surface: #171b23;
+    --surface-2: #1e232d;
+    --border: #2b313d;
+    --border-strong: #3c4352;
+    --text: #eceae4;
+    --text-2: #bfc2cb;
+    --text-3: #959aa6;
+    --brand: #c9d5ee;
+    --brand-ink: #0f1218;
+    --brand-hover: #dbe4f6;
+    --band: #1a2540;
+    --gold: #d2b47e;
+    --star: #d2b47e;
+    --link: #9dbbec;
+    --focus: #7ea3e6;
+    --ok: #5cc48c;
+    --warn: #e2a64a;
+    --danger: #f2837b;
+    --danger-ink: #0f1218;
+    --series-1: #7ea3e6;
+    --grid: #262b35;
+    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 16px rgb(0 0 0 / 30%);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1218;
+  --surface: #171b23;
+  --surface-2: #1e232d;
+  --border: #2b313d;
+  --border-strong: #3c4352;
+  --text: #eceae4;
+  --text-2: #bfc2cb;
+  --text-3: #959aa6;
+  --brand: #c9d5ee;
+  --brand-ink: #0f1218;
+  --brand-hover: #dbe4f6;
+  --band: #1a2540;
+  --gold: #d2b47e;
+  --star: #d2b47e;
+  --link: #9dbbec;
+  --focus: #7ea3e6;
+  --ok: #5cc48c;
+  --warn: #e2a64a;
+  --danger: #f2837b;
+  --danger-ink: #0f1218;
+  --series-1: #7ea3e6;
+  --grid: #262b35;
+  --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 16px rgb(0 0 0 / 30%);
+}
+
+/* ---------- 基本 ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--link); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+h1, h2, h3 { color: var(--text); line-height: 1.35; }
+h1 { font-family: var(--font-serif); font-weight: 600; font-size: var(--fs-2xl); letter-spacing: .02em; margin: 0 0 var(--sp-5); }
+h2 { font-size: var(--fs-lg); font-weight: 700; margin: var(--sp-6) 0 var(--sp-3); }
+h3 { font-size: var(--fs-md); font-weight: 700; margin: 0 0 var(--sp-2); }
+p { margin: 0 0 var(--sp-3); }
+
+.container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 var(--sp-4); }
+.container--wide { max-width: 1360px; } /* 管理画面：表が多いので広く */
+@media (min-width: 720px) { .container { padding: 0 var(--sp-5); } }
+.page { padding: var(--sp-6) var(--sp-4) var(--sp-8); }
+@media (min-width: 720px) { .page { padding: var(--sp-7) var(--sp-5) var(--sp-8); } }
+.page-title { font-family: var(--font-serif); }
+.eyebrow { font-size: var(--fs-xs); letter-spacing: .16em; color: var(--text-3); text-transform: uppercase; margin: 0 0 var(--sp-2); }
+
+/* ---------- ロゴ ---------- */
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
+.brand-mark { flex: none; }
+.brand-text { font-family: var(--font-serif); font-weight: 600; font-size: 18px; letter-spacing: .12em; }
+.brand-sub { font-size: var(--fs-xs); color: var(--text-3); letter-spacing: .08em; border-left: 1px solid var(--border-strong); padding-left: 10px; }
+
+/* ---------- お客様向けの枠 ---------- */
+.site { min-height: 100vh; display: flex; flex-direction: column; }
+.site > main { flex: 1; }
+.site-header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+.site-header__inner { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3) var(--sp-5); min-height: 64px; flex-wrap: wrap; padding-top: var(--sp-2); padding-bottom: var(--sp-2); }
+.site-nav { display: flex; gap: var(--sp-1); flex-wrap: wrap; }
+.site-nav a { color: var(--text-2); text-decoration: none; font-size: var(--fs-sm); padding: 6px 12px; border-radius: 999px; }
+.site-nav a:hover { color: var(--text); background: var(--surface-2); }
+.site-nav a.active { color: var(--text); font-weight: 700; background: var(--surface-2); }
+.site-footer { border-top: 1px solid var(--border); background: var(--surface); color: var(--text-3); font-size: var(--fs-sm); }
+.site-footer__inner { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); align-items: baseline; padding-top: var(--sp-5); padding-bottom: var(--sp-5); }
+.site-footer .brand-text { color: var(--text-2); font-size: var(--fs-sm); }
+.site-footer__note { flex-basis: 100%; font-size: var(--fs-xs); }
+
+/* ログイン：画面の中央にカード */
+.auth { min-height: 100vh; display: grid; place-items: center; padding: var(--sp-6) var(--sp-4); background:
+  radial-gradient(1200px 600px at 50% -10%, color-mix(in srgb, var(--brand) 10%, transparent), transparent 70%), var(--bg); }
+.auth-card { width: 100%; max-width: 400px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: var(--sp-6); display: grid; gap: var(--sp-4); }
+.auth-card h1 { font-size: var(--fs-xl); margin: 0; text-align: center; }
+.auth-card .brand { justify-content: center; }
+.auth-lead { text-align: center; color: var(--text-2); font-size: var(--fs-sm); margin: 0; }
+.auth-foot { text-align: center; font-size: var(--fs-xs); color: var(--text-3); margin: 0; }
+
+/* ---------- 部品 ---------- */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--sp-5); }
+.grid { display: grid; gap: var(--sp-4); }
+.stack { display: grid; gap: var(--sp-3); }
+/* 横並び：入力欄の下端で揃える（見出しの高さが違っても欄の高さは揃う） */
+.row { display: flex; gap: var(--sp-4); flex-wrap: wrap; align-items: flex-end; }
+.row > label { flex: 1 1 160px; }
+.row > label.wide { flex: 2 1 260px; }
+.row > button, .row > .btn { flex: none; }
+
+/* 入力欄：見出し → 欄。高さは --control-h で全画面共通 */
+label { display: grid; gap: 6px; font-size: var(--fs-sm); font-weight: 600; color: var(--text-2); align-content: start; }
+input, select, textarea {
+  font: inherit; font-size: var(--fs-md); font-weight: 400; color: var(--text);
+  height: var(--control-h); padding: 0 var(--sp-3);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  background: var(--surface); min-width: 0; width: 100%;
+  transition: border-color .15s, box-shadow .15s;
+}
+textarea { height: auto; padding: var(--sp-2) var(--sp-3); }
+input:hover, select:hover { border-color: var(--text-3); }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent); }
+input[type="date"] { font-variant-numeric: tabular-nums; }
+
+/* ボタン：主（濃紺）/ 副（枠）/ 控えめ / 危険 */
+button, .btn {
+  font: inherit; font-size: var(--fs-md); font-weight: 600; line-height: 1;
+  height: var(--control-h); padding: 0 var(--sp-5);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  border-radius: var(--radius-sm); border: 1px solid var(--brand);
+  background: var(--brand); color: var(--brand-ink); cursor: pointer; text-decoration: none; white-space: nowrap;
+  transition: background .15s, border-color .15s, color .15s;
+}
+/* ホバーは詳細度を「button」と同じに抑える（:where）。部品側の見た目（一覧の行・ハート・枠なし等）を上書きしない。
+   以前は詳細度が高く、部品のボタンにマウスを乗せると濃紺になり文字が読めなかった */
+button:where(:hover:not(:disabled)), .btn:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
+button.secondary, .btn-secondary { background: var(--surface); color: var(--brand); border-color: var(--border-strong); }
+button.secondary:hover:not(:disabled), .btn-secondary:hover { background: var(--surface-2); border-color: var(--text-3); }
+.btn-ghost { background: transparent; color: var(--text-2); border-color: var(--border-strong); height: 36px; padding: 0 var(--sp-4); font-size: var(--fs-sm); }
+/* :where で詳細度を .btn-ghost と同じに（.sidebar .btn-ghost など置き場所ごとの色を上書きしない） */
+.btn-ghost:where(:hover:not(:disabled)) { background: var(--surface-2); color: var(--text); border-color: var(--text-3); }
+button.danger { background: var(--surface); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+button.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 8%, var(--surface)); border-color: var(--danger); }
+button.small, .btn.small, td button { height: 34px; padding: 0 var(--sp-3); font-size: var(--fs-sm); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.btn-block { width: 100%; }
+
+/* お知らせ */
+.muted { color: var(--text-3); font-size: var(--fs-sm); font-weight: 400; }
+.error, .success, .info {
+  border-radius: var(--radius-sm); padding: var(--sp-3) var(--sp-4); font-size: var(--fs-sm); margin: var(--sp-3) 0; border: 1px solid;
+}
+.error { color: var(--danger); background: color-mix(in srgb, var(--danger) 7%, var(--surface)); border-color: color-mix(in srgb, var(--danger) 25%, transparent); }
+.success { color: var(--ok); background: color-mix(in srgb, var(--ok) 7%, var(--surface)); border-color: color-mix(in srgb, var(--ok) 25%, transparent); }
+.info { color: var(--text-2); background: var(--surface-2); border-color: var(--border); }
+
+/* 料金・部屋 */
+.room { display: flex; justify-content: space-between; gap: var(--sp-4); align-items: center; flex-wrap: wrap; }
+.room strong { font-size: var(--fs-lg); }
+.price { font-size: var(--fs-xl); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.sale { border-left: 3px solid var(--gold); }
+
+/* 表 */
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+th, td { text-align: left; padding: 10px var(--sp-3); border-bottom: 1px solid var(--border); white-space: nowrap; vertical-align: middle; }
+th { color: var(--text-3); font-weight: 600; font-size: var(--fs-xs); letter-spacing: .04em; background: var(--surface-2); }
+thead th:first-child { border-top-left-radius: var(--radius-sm); }
+thead th:last-child { border-top-right-radius: var(--radius-sm); }
+tbody tr:hover td { background: color-mix(in srgb, var(--surface-2) 60%, transparent); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td input { height: 36px; }
+
+/* 状態ラベル */
+.badge { display: inline-flex; align-items: center; height: 22px; font-size: var(--fs-xs); font-weight: 600; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-2); background: var(--surface-2); vertical-align: middle; }
+.badge.confirmed { color: var(--link); border-color: color-mix(in srgb, var(--link) 35%, transparent); background: color-mix(in srgb, var(--link) 8%, var(--surface)); }
+.badge.checked_in { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, transparent); background: color-mix(in srgb, var(--ok) 8%, var(--surface)); }
+.badge.cancelled { color: var(--text-3); }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--sp-3); }
+
+/* 空・見つからない */
+.empty { text-align: center; padding: var(--sp-8) var(--sp-4); display: grid; gap: var(--sp-3); justify-items: center; }
+.empty .row { justify-content: center; }
+
+/* 表の中の操作ボタンは横一列（折り返して行が伸びないように） */
+td .row { flex-wrap: nowrap; gap: var(--sp-2); }

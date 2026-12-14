@@ -1,0 +1,13 @@
+{
+  "name": "travel-pulse-loadtest",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "browse": "node --env-file=../.env run.ts browse",
+    "book": "node --env-file=../.env run.ts book",
+    "rush": "node --env-file=../.env run.ts rush",
+    "check": "node --env-file=../.env run.ts check",
+    "typecheck": "node ../api/node_modules/typescript/bin/tsc -p ."
+  }
+}

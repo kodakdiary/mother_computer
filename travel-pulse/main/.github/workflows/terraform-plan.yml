@@ -1,0 +1,119 @@
+name: terraform-plan
+
+# PR には変更件数を表示する。AWS は変更しない（読み取り専用ロール）。
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "infra/**"
+      - ".github/workflows/terraform-*.yml"
+      - "ops/envs.conf" # infra/shared がアプリの置き場の取り出しを許すアカウントをここから読む
+      - "ops/acct-confirmed.conf" # infra/shared が envs.conf の運営の外の行をこの一覧と突き合わせる（一覧だけを変えた PR でも計画を走らせる）
+      - "ops/policy/participant-permset.json" # 参加者の SSO と CI/CD が共通の競技時間を読む
+
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+
+jobs:
+  # 6チームの Terraform がチーム番号以外で揃っているか（片方だけ直す事故を止める）。AWS には触らない
+  teams-same:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # AWS に触らないので、AWS ログイン用（id-token）・PR への書き込みは渡さない
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash infra/teams/check-same.sh
+
+  participant-deploy-config:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: infra/participant-deploy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate -no-color
+      - run: terraform test -no-color
+
+  plan:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # infra/bootstrap は人がローカルで扱う。ここに入れない。チーム環境は6つとも plan する（片方だけ壊れていないか）
+        stack: [infra/shared, infra/master, infra/teams/team1, infra/teams/team2, infra/teams/team3, infra/teams/team4, infra/teams/team5, infra/teams/team6]
+    concurrency:
+      group: tf-${{ matrix.stack }}
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: ${{ matrix.stack }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        with:
+          role-to-assume: ${{ vars.TF_PLAN_ROLE_ARN }}
+          aws-region: ap-northeast-1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+      - run: terraform fmt -check -recursive
+      - run: terraform init -input=false
+      - run: terraform validate -no-color
+      - id: plan
+        shell: bash
+        run: |
+          # 診断や出力値を含む生データはランナーの一時領域だけに置く。
+          umask 077
+          scratch=$(mktemp -d "$RUNNER_TEMP/terraform-plan.XXXXXX")
+          trap 'rm -rf -- "$scratch"' EXIT
+          result=0
+          terraform plan -input=false -json -detailed-exitcode -lock-timeout=120s \
+            >"$scratch/events.jsonl" 2>"$scratch/plan.err" || result=$?
+          if [[ "$result" != 0 && "$result" != 2 ]]; then
+            printf 'summary=計画失敗（Terraform 終了コード %s）。運営環境で診断を確認してください。\n' "$result" >> "$GITHUB_OUTPUT"
+            echo "::error::Terraform 計画に失敗しました（終了コード $result）"
+            exit "$result"
+          fi
+          if ! summary=$(jq -ser '
+            map(select(.type == "change_summary" and .changes.operation == "plan") | .changes) as $summaries
+            | select(($summaries | length) == 1)
+            | $summaries[0] as $counts
+            | select([$counts.add, $counts.change, $counts.remove] | all(type == "number" and . >= 0 and floor == .))
+            | (map(select(.type == "planned_change" and .change.action == "replace")) | length) as $replace
+            | "作成 \($counts.add) / 更新 \($counts.change) / 削除 \($counts.remove)（うち置換 \($replace)、作成と削除にも計上）"
+          ' "$scratch/events.jsonl" 2>/dev/null); then
+            echo 'summary=計画の変更件数を確認できませんでした。運営環境で計画を確認してください。' >> "$GITHUB_OUTPUT"
+            echo '::error::Terraform の変更件数を確認できませんでした'
+            exit 1
+          fi
+          printf 'summary=%s\n' "$summary" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$summary"
+      - name: Comment plan on PR
+        if: ${{ always() && !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STACK: ${{ matrix.stack }}
+          OUTCOME: ${{ steps.plan.outcome }}
+          SUMMARY: ${{ steps.plan.outputs.summary }}
+        run: |
+          {
+            echo "### terraform plan: \`$STACK\` ($OUTCOME)"
+            echo
+            printf '%s\n' "${SUMMARY:-事前チェックで停止しました。Actions の該当ステップを確認してください。}"
+            # master・チームは、動かす版（image_tag）と入口の IP（allowed_cidrs）をここでは渡さない（既定は空）。
+            if [ "$STACK" != infra/shared ] && [ "$OUTCOME" = success ]; then
+              echo
+              echo '> この件数には稼働版と許可 IP を省略した影響が含まれます。実際の影響は運営環境で承認済みの変数を使って確認してください。'
+            fi
+          } | gh pr comment "${{ github.event.pull_request.number }}" --body-file -
