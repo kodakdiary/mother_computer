@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ホテル予約システム | ハッカソン共通サンプル</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f5f6f8; color: #1d2937; }
+    main { max-width: 920px; margin: 40px auto; padding: 0 20px 60px; }
+    h1 { margin: 0 0 7px; font-size: 24px; letter-spacing: -.03em; }
+    .intro { margin: 0 0 24px; font-size: 13px; color: #607082; }
+    .panel { background: #fff; border: 1px solid #e2e7ef; border-radius: 12px; padding: 23px; margin-bottom: 18px; }
+    h2 { font-size: 16px; margin: 0 0 18px; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 13px; font-weight: 650; }
+    input, select { width: 100%; height: 42px; border: 1px solid #cfd8e3; border-radius: 7px; padding: 0 11px; font: inherit; font-size: 14px; background: #fff; color: #1d2937; }
+    input:focus, select:focus { outline: 2px solid #a6c3ef; outline-offset: 1px; }
+    .action-row { margin-top: 21px; display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
+    button { padding: 10px 24px; border: 0; border-radius: 7px; background: #2463c5; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
+    button:disabled { cursor: progress; opacity: .6; }
+    .fine { color: #718092; font-size: 12px; }
+    .result-layout { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .meta-heading { font-size: 12px; color: #657386; margin: 0 0 6px; }
+    [dataid="booking-result"] { font-weight: 700; min-height: 24px; font-size: 15px; }
+    [dataid="booking-result"].ok { color: #136b46; }
+    [dataid="booking-result"].error { color: #b03b3b; }
+    [dataid="booking-id"] { font-size: 13px; overflow-wrap: anywhere; }
+    [dataid="revenue"] { font-size: 27px; font-weight: 750; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+    .stat-line { font-size: 12px; color: #607082; margin-top: 8px; }
+    .history-shell { max-height: 350px; overflow: auto; border: 1px solid #edf0f4; border-radius: 7px; }
+    [dataid="booking-history"] { min-height: 65px; }
+    .history-item { display: grid; grid-template-columns: minmax(190px, 1.15fr) minmax(110px, .8fr) minmax(75px, .5fr) minmax(190px, 1fr); gap: 8px; align-items: center; padding: 13px 15px; border-bottom: 1px solid #e9edf2; background: #fff; font-size: 12px; }
+    .history-item:nth-child(even) { background: #f9fafc; }
+    .history-item:last-child { border-bottom: 0; }
+    .history-item span { overflow-wrap: anywhere; }
+    .history-item .history-id { font-weight: 700; }
+    .empty { padding: 20px; color: #798697; font-size: 13px; }
+    @media (max-width: 650px) { main { margin-top: 22px; } .fields { grid-template-columns: 1fr; } .history-item { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>ホテル予約システム</h1>
+  <p class="intro">宿泊条件を入力して予約してください。予約1件の売上は10,000円です。</p>
+
+  <section class="panel" aria-labelledby="reservation-heading">
+    <h2 id="reservation-heading">予約フォーム</h2>
+    <form id="reservation-form" novalidate>
+      <div class="fields">
+        <div class="field">
+          <label for="checkin-date">宿泊開始日</label>
+          <input id="checkin-date" dataid="checkin-date" data-testid="checkin-date" type="date" required />
+        </div>
+        <div class="field">
+          <label for="checkout-date">宿泊終了日</label>
+          <input id="checkout-date" dataid="checkout-date" data-testid="checkout-date" type="date" required />
+        </div>
+        <div class="field">
+          <label for="room-type">部屋タイプ</label>
+          <select id="room-type" dataid="room-type" data-testid="room-type" required>
+            <option value="standard">スタンダード</option>
+            <option value="deluxe">デラックス</option>
+            <option value="suite">スイート</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="customer-id">顧客ID</label>
+          <input id="customer-id" dataid="customer-id" data-testid="customer-id" type="text" value="C00001" maxlength="40" autocomplete="off" required />
+        </div>
+      </div>
+      <div class="action-row">
+        <button type="submit" id="book" dataid="book" data-testid="book">予約実行</button>
+        <span class="fine" id="latency">直近の処理時間：—</span>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="result-heading">
+    <h2 id="result-heading">予約結果</h2>
+    <div class="result-layout">
+      <div>
+        <p class="meta-heading">処理結果</p>
+        <div id="booking-result" dataid="booking-result" data-testid="booking-result" role="status" aria-live="polite">予約待ち</div>
+        <p class="meta-heading" style="margin-top: 17px;">予約ID</p>
+        <div id="booking-id" dataid="booking-id" data-testid="booking-id">—</div>
+      </div>
+      <div>
+        <p class="meta-heading">売上合計</p>
+        <output id="revenue" dataid="revenue" data-testid="revenue">0円</output>
+        <div class="stat-line">成立件数：<span id="booking-count">0</span> 件</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="history-heading">
+    <h2 id="history-heading">予約履歴</h2>
+    <div class="history-shell">
+      <div id="booking-history" dataid="booking-history" data-testid="booking-history">
+        <div class="empty">まだ予約はありません。</div>
+      </div>
+    </div>
+  </section>
+  <p class="fine">このサンプルは単体HTMLで動作します。予約履歴はページ内で管理され、ページを再読み込みすると初期化されます。</p>
+</main>
+<script>
+(() => {
+  "use strict";
+
+  const PRICE_PER_BOOKING = 10000;
+  const ROOM_TYPES = ["standard", "deluxe", "suite"];
+  const ROOM_TYPE_LABELS = { standard: "スタンダード", deluxe: "デラックス", suite: "スイート" };
+  const ROOM_COUNTS = { standard: 11200, deluxe: 4600, suite: 3400 };
+
+  const form = document.getElementById("reservation-form");
+  const bookButton = document.getElementById("book");
+  const resultEl = document.getElementById("booking-result");
+  const bookingIdEl = document.getElementById("booking-id");
+  const revenueEl = document.getElementById("revenue");
+  const bookingCountEl = document.getElementById("booking-count");
+  const historyEl = document.getElementById("booking-history");
+  const latencyEl = document.getElementById("latency");
+  const bookings = [];
+  const roomCatalog = [];
+  const existingReservations = [];
+  let sequence = 0;
+
+  function localISODate(offset) {
+    const date = new Date();
+    date.setHours(12, 0, 0, 0);
+    date.setDate(date.getDate() + offset);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+
+  document.getElementById("checkin-date").value = localISODate(1);
+  document.getElementById("checkout-date").value = localISODate(2);
+
+  // ホテルチェーン全体の部屋マスターをページ側で保持する。
+  for (const type of ROOM_TYPES) {
+    const prefix = type === "standard" ? "S" : type === "deluxe" ? "D" : "U";
+    for (let i = 1; i <= ROOM_COUNTS[type]; i++) {
+      roomCatalog.push({
+        id: `${prefix}-${String(i).padStart(5, "0")}`,
+        type,
+        floor: Math.floor((i - 1) / 50) + 1,
+        number: i,
+        hotel: `HOTEL-${String(Math.floor((i - 1) / 200) + 1).padStart(3, "0")}`
+      });
+    }
+  }
+
+  // 既存の予約データ。表示する「新規予約履歴」や競技の売上には算入しない。
+  // 同じ初期条件を再現するため、乱数は固定シードで生成する。
+  let rngState = 45231;
+  function random() {
+    rngState = (Math.imul(rngState, 1664525) + 1013904223) >>> 0;
+    return rngState / 4294967296;
+  }
+  for (let i = 0; i < 2800; i++) {
+    const room = roomCatalog[Math.floor(random() * roomCatalog.length)];
+    const dayOffset = Math.floor(random() * 70) - 8;
+    const stayLength = 1 + Math.floor(random() * 5);
+    existingReservations.push({
+      roomId: room.id,
+      checkin: localISODate(dayOffset),
+      checkout: localISODate(dayOffset + stayLength)
+    });
+  }
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+  }
+
+  function overlaps(aStart, aEnd, bStart, bEnd) {
+    // 文字列のままでは比較せず、毎回日付オブジェクトへ変換する。
+    return new Date(aStart + "T00:00:00").getTime() < new Date(bEnd + "T00:00:00").getTime()
+      && new Date(aEnd + "T00:00:00").getTime() > new Date(bStart + "T00:00:00").getTime();
+  }
+
+  function findAvailableRooms(roomType, checkin, checkout) {
+    // 予約が入るたびに全室をソートし、対象部屋を作り直す。
+    const candidates = roomCatalog.slice().sort((a, b) => {
+      if (a.floor !== b.floor) return a.floor - b.floor;
+      if (a.hotel !== b.hotel) return a.hotel.localeCompare(b.hotel);
+      return a.number - b.number;
+    }).filter(room => room.type === roomType);
+
+    // 検索条件にかかわらず、既存予約と今回の予約を毎回まとめ直す。
+    const allReservations = existingReservations.concat(bookings);
+    const available = [];
+
+    // 予約件数 × 対象部屋数を毎回走査するシンプルな実装。
+    for (const room of candidates) {
+      let overlappingReservations = 0;
+      for (const reservation of allReservations) {
+        if (reservation.roomId === room.id && overlaps(checkin, checkout, reservation.checkin, reservation.checkout)) {
+          overlappingReservations++;
+        }
+      }
+      if (overlappingReservations === 0) available.push(room);
+    }
+    return available;
+  }
+
+  function refreshRevenue() {
+    // 差分加算せず、成立済みの予約を毎回最初から合計する。
+    let total = 0;
+    const salesRows = bookings.slice().sort((a, b) => a.bookingId.localeCompare(b.bookingId));
+    for (const row of salesRows) {
+      total += row.amount;
+    }
+    revenueEl.textContent = `${total.toLocaleString("ja-JP")}円`;
+    bookingCountEl.textContent = bookings.length.toLocaleString("ja-JP");
+  }
+
+  function rebuildHistory() {
+    // 毎回履歴の全件をソートし、全行のDOMを削除・作成する。
+    // ページングや部分更新は実装していない。
+    historyEl.replaceChildren();
+    if (bookings.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "まだ予約はありません。";
+      historyEl.appendChild(empty);
+      return;
+    }
+    const sortedHistory = bookings.slice().sort((a, b) => b.sequence - a.sequence);
+    for (const reservation of sortedHistory) {
+      const line = document.createElement("div");
+      line.className = "history-item";
+      line.innerHTML = `
+        <span class="history-id">${escapeHTML(reservation.bookingId)}</span>
+        <span>${escapeHTML(reservation.customerId)}</span>
+        <span>${escapeHTML(ROOM_TYPE_LABELS[reservation.roomType])}</span>
+        <span>${escapeHTML(reservation.checkin)} 〜 ${escapeHTML(reservation.checkout)}</span>
+      `;
+      historyEl.appendChild(line);
+      // 1行ずつ配置結果を参照するため、行追加後にレイアウトが確定する。
+      // 履歴が長くなるほど大量の再計算が発生する。
+      if (sortedHistory.length > 20) {
+        void historyEl.offsetHeight;
+      }
+    }
+  }
+
+  function finish(status, message, bookingId, startedAt) {
+    resultEl.className = status;
+    resultEl.textContent = message;
+    bookingIdEl.textContent = bookingId || "—";
+    const elapsed = performance.now() - startedAt;
+    latencyEl.textContent = `直近の処理時間：${Math.round(elapsed).toLocaleString("ja-JP")}ms`;
+  }
+
+  function validate(checkin, checkout, roomType, customerId) {
+    if (!checkin || !checkout || !/^\d{4}-\d{2}-\d{2}$/.test(checkin) || !/^\d{4}-\d{2}-\d{2}$/.test(checkout)) {
+      return "宿泊開始日と宿泊終了日を入力してください。";
+    }
+    if (checkin >= checkout) return "宿泊終了日は開始日より後にしてください。";
+    if (!ROOM_TYPES.includes(roomType)) return "部屋タイプを選択してください。";
+    if (!customerId || customerId.length > 40) return "顧客IDを1〜40文字で入力してください。";
+    return "";
+  }
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    if (bookButton.disabled) return;
+    const startedAt = performance.now();
+    const checkin = document.getElementById("checkin-date").value;
+    const checkout = document.getElementById("checkout-date").value;
+    const roomType = document.getElementById("room-type").value;
+    const customerId = document.getElementById("customer-id").value.trim();
+    const error = validate(checkin, checkout, roomType, customerId);
+    if (error) {
+      finish("error", `予約失敗：${error}`, "", startedAt);
+      return;
+    }
+
+    bookButton.disabled = true;
+    try {
+      const available = findAvailableRooms(roomType, checkin, checkout);
+      if (available.length === 0) {
+        finish("error", "予約失敗：指定条件の空室がありません。", "", startedAt);
+        return;
+      }
+      const assignedRoom = available[0];
+      sequence++;
+      const record = {
+        bookingId: `RSV-${String(sequence).padStart(7, "0")}`,
+        roomId: assignedRoom.id,
+        customerId,
+        roomType,
+        checkin,
+        checkout,
+        amount: PRICE_PER_BOOKING,
+        sequence
+      };
+      bookings.push(record);
+      refreshRevenue();
+      rebuildHistory();
+      finish("ok", "予約成功", record.bookingId, startedAt);
+    } catch (exception) {
+      console.error("予約処理エラー:", exception);
+      finish("error", "予約失敗：内部エラーが発生しました。", "", startedAt);
+    } finally {
+      bookButton.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

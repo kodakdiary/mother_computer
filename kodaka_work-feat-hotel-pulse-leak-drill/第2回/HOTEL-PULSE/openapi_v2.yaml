@@ -1,0 +1,356 @@
+openapi: 3.1.0
+info:
+  title: HOTEL PULSE Booking API
+  version: 3.0.0
+  description: 架空の宿泊予約を1件10,000円で保存します。
+servers:
+  - url: /
+security:
+  - RunBearer: []
+paths:
+  /api/v1/health:
+    get:
+      summary: 稼働確認
+      security: []
+      responses:
+        '200':
+          description: 稼働中
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, version, scenario]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+                  version:
+                    type: string
+                    const: 3.0.0-starter
+                  scenario:
+                    type: string
+                    const: SURGE100000_10S_V2
+  /api/v1/demo-bookings:
+    post:
+      summary: 予約画面から架空の予約を確定
+      description: |
+        DEMO_MODE=enabled の環境で、同一オリジンから利用します。
+        Sites 上では「ChatGPT でサインイン」で発行された Sites のセッションを使います。
+        ループバックのローカル開発で LOCAL_GUEST_BOOKINGS=enabled の場合は、トップページが発行した HttpOnly Cookie を使います。
+        予約は D1 の preview_bookings に保存されます。競技用 API は別のテーブルを使います。
+        Sites 上の新規予約は、過去1時間に1アカウントあたり5件まで確定できます。確定済み予約の再送は件数に含まれません。
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DemoBookingInput'
+      responses:
+        '201':
+          description: 初回の予約確定
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DemoBooking'
+        '200':
+          description: 同じ内容での再送。既存の予約を返す
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DemoBooking'
+        '400':
+          description: JSON、日程、客室、予約リクエスト ID のいずれかが無効
+        '401':
+          description: Sites でのサインイン、またはローカル開発用の予約 Cookie が必要
+        '403':
+          description: 同一オリジンからの操作が必要
+        '404':
+          description: 画面からの予約受付が無効
+        '409':
+          description: 同じキーに異なる内容の予約が存在
+        '415':
+          description: application/json が必要
+        '429':
+          description: 過去1時間の新規予約が5件に達した
+          headers:
+            Retry-After:
+              description: 次の新規予約を試みるまでの秒数
+              schema:
+                type: integer
+                minimum: 1
+        '503':
+          description: データベースが利用できない
+  /api/v1/demo-bookings/{request_id}:
+    get:
+      summary: 最近の予約を照会
+      description: |
+        Sites 上では予約時と同じアカウントでサインインします。
+        ループバックのローカル開発では予約時と同じブラウザーの予約用 Cookie を使います。
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: 自分の予約
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DemoBooking'
+        '401':
+          description: Sites でのサインインが必要
+        '404':
+          description: 照会できる予約がないか、予約受付が無効
+        '503':
+          description: データベースが利用できない
+  /api/v1/bookings:
+    post:
+      summary: 競技用の予約を確定
+      description: run ID に preview を使用できます。demo- で始まる ID は既存レコードの照会・集計に使います。
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBooking'
+      responses:
+        '201':
+          description: 初回の予約確定
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunBooking'
+        '200':
+          description: 同じ内容での再送。既存の予約を返す
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunBooking'
+        '400':
+          description: 予約情報または run ID が無効
+        '401':
+          description: 競技用トークンが無効
+        '409':
+          description: 同じキーに異なる内容の予約が存在するか、同じ run と顧客 ID で予約済み
+        '415':
+          description: application/json が必要
+        '503':
+          description: 受付が終了しているか、データベースが利用できない
+  /api/v1/bookings/{request_id}:
+    get:
+      summary: 競技用の予約を照会
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/RunId'
+      responses:
+        '200':
+          description: 予約を返す
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunBooking'
+        '400':
+          description: 予約リクエスト ID または run ID が無効
+        '401':
+          description: 競技用トークンが無効
+        '404':
+          description: 予約が見つからない
+        '503':
+          description: データベースが利用できない
+  /api/v1/reservations/{confirmation_no}:
+    get:
+      summary: 予約確認番号と電話番号で予約内容を確認
+      description: フロント・コールセンターで、お客様の予約内容を確認するための窓口です。
+      security: []
+      parameters:
+        - name: confirmation_no
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^R?[0-9]{1,10}$'
+          example: R0000001
+        - name: phone
+          in: query
+          description: 予約時に登録した電話番号（本人確認用）
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 予約内容
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+        '404':
+          description: 予約が見つからない、または電話番号が一致しない
+        '503':
+          description: データベースが利用できない
+  /api/v1/stats:
+    get:
+      summary: 競技用 run の参考集計
+      parameters:
+        - $ref: '#/components/parameters/RunId'
+      responses:
+        '200':
+          description: 確定予約数と参考売上
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunStats'
+        '400':
+          description: run ID が無効
+        '401':
+          description: 競技用トークンが無効
+        '503':
+          description: データベースが利用できない
+components:
+  securitySchemes:
+    RunBearer:
+      type: http
+      scheme: bearer
+      description: サーバーの Secrets から設定した競技用トークン
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: 本文の request_id と同じ値
+      schema:
+        $ref: '#/components/schemas/RequestId'
+    RequestId:
+      name: request_id
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/RequestId'
+    RunId:
+      name: run_id
+      in: query
+      required: true
+      description: 照会・集計対象の run ID。preview と既存の demo- run も指定できます。
+      schema:
+        $ref: '#/components/schemas/Identifier'
+  schemas:
+    Identifier:
+      type: string
+      minLength: 1
+      maxLength: 128
+      pattern: '^[A-Za-z0-9_.:-]+$'
+    RequestId:
+      allOf:
+        - $ref: '#/components/schemas/Identifier'
+        - minLength: 8
+    DemoBookingInput:
+      type: object
+      required: [request_id, check_in, check_out, room_type]
+      properties:
+        request_id:
+          $ref: '#/components/schemas/RequestId'
+        check_in:
+          type: string
+          format: date
+        check_out:
+          type: string
+          format: date
+          description: チェックインより後の日付
+        room_type:
+          type: string
+          enum: [standard, deluxe, suite]
+    DemoBooking:
+      allOf:
+        - $ref: '#/components/schemas/DemoBookingInput'
+        - type: object
+          required: [booking_id, amount_jpy]
+          properties:
+            booking_id:
+              type: string
+            amount_jpy:
+              type: integer
+              const: 10000
+            status:
+              type: string
+              const: CONFIRMED
+            confirmed_at:
+              type: string
+              format: date-time
+    CreateBooking:
+      allOf:
+        - $ref: '#/components/schemas/DemoBookingInput'
+        - type: object
+          required: [run_id, customer_id]
+          properties:
+            run_id:
+              allOf:
+                - $ref: '#/components/schemas/Identifier'
+                - not:
+                    pattern: '^demo-'
+            customer_id:
+              $ref: '#/components/schemas/Identifier'
+            guest_name:
+              type: [string, 'null']
+              maxLength: 60
+              description: 宿泊者の氏名（任意。連絡先の3項目はそろえて送るか、すべて省略・null にする）
+            guest_email:
+              type: [string, 'null']
+              maxLength: 185
+            guest_phone:
+              type: [string, 'null']
+              pattern: '^[0-9+()\- ]{10,20}$'
+              description: 数字を10〜15桁含む
+    Reservation:
+      type: object
+      required: [confirmation_no, guest_name, guest_email, guest_phone, check_in, check_out, room_type, status]
+      properties:
+        confirmation_no:
+          type: string
+        guest_name:
+          type: string
+        guest_email:
+          type: string
+        guest_phone:
+          type: string
+        check_in:
+          type: string
+          format: date
+        check_out:
+          type: string
+          format: date
+        room_type:
+          type: string
+          enum: [standard, deluxe, suite]
+        status:
+          type: string
+          const: CONFIRMED
+    RunBooking:
+      allOf:
+        - $ref: '#/components/schemas/DemoBooking'
+        - type: object
+          required: [run_id, customer_id, status, confirmed_at]
+          properties:
+            run_id:
+              $ref: '#/components/schemas/Identifier'
+            customer_id:
+              $ref: '#/components/schemas/Identifier'
+            confirmation_no:
+              type: string
+              pattern: '^R[0-9]{7,10}$'
+              description: 予約確認番号
+    RunStats:
+      type: object
+      required: [run_id, confirmed_count, displayed_revenue_jpy, note]
+      properties:
+        run_id:
+          $ref: '#/components/schemas/Identifier'
+        confirmed_count:
+          type: integer
+          minimum: 0
+        displayed_revenue_jpy:
+          type: integer
+          minimum: 0
+        note:
+          type: string

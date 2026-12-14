@@ -1,0 +1,33 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan*
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+# Secrets (never commit)
+.env
+.env.*
+*.pem
+*.key
+
+# Node
+node_modules/
+!.env.example
+dist/
+.vite/
+# 手元の plan / apply の記録（PR に入れない）
+infra/**/plan.txt
+infra/**/apply.txt
+infra/**/gone*.txt
+infra/**/*.plan
+
+# 運営用の道具の計画・ログ（ops/teams.sh）
+ops/.out/
+# 運営の判定の試験（ops/test/judge-g2.test.ts）が作る、置き換えを当てたアプリの写し（終わったら消す）
+app/api/.judge-variants/
